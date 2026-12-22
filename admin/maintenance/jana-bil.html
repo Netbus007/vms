@@ -1,90 +1,153 @@
-<!doctype html><html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102d4d"><title>Jana Bil | Alam Idaman</title><link rel="stylesheet" href="assets/maintenance.css"><style>
-.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.btn-danger{background:#9f2d2d;color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}.table-wrap{overflow:auto}.num{text-align:right;white-space:nowrap}.unit-cell{white-space:nowrap}.muted{color:#64748b}.summary-note{font-size:13px;color:#64748b;margin-top:6px}.status-pill{display:inline-block;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#e8eef5;color:#24415e}.status-pill.locked{background:#e6f4ea;color:#17633a}.status-pill.draft{background:#fff4d6;color:#805b00}.category{text-align:center;min-width:105px}.category input{width:17px;height:17px;cursor:pointer}.category small{display:block;margin-top:4px;color:#64748b}.selected-total{font-weight:800;color:#17643b;white-space:nowrap}.vacant-row{background:#fff0f0!important}.vacant-row td{color:#a12626!important}.vacant-row .status-pill{background:#fee2e2;color:#991b1b}.payment-summary{display:flex;gap:18px;flex-wrap:wrap;padding:12px;background:#f7f9fc;border:1px solid var(--border);border-radius:9px;margin:12px 0}@media(max-width:700px){.table-wrap table{min-width:1050px}}
-
-.billing-controls .filters{display:grid;grid-template-columns:minmax(170px,1fr) minmax(150px,1fr) minmax(120px,.7fr) minmax(230px,1.5fr);gap:14px;align-items:end}
-.billing-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
-.toolbar-note{font-size:13px;color:#64748b}
-.billing-controls .summary-note{margin:12px 0 4px}
-.category{min-width:110px;text-align:center}
-.category small{display:block;font-size:11px;color:#64748b;font-weight:600}
-.paid-cell input{width:18px;height:18px;accent-color:#18764a;cursor:pointer}
-.paid-cell input:disabled{cursor:not-allowed;opacity:.65}
-.paid-cell small{margin-top:3px}
-.paid-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:24px}
-@media(max-width:900px){.billing-controls .filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.billing-controls .filters{grid-template-columns:1fr}.billing-toolbar{align-items:flex-start}.toolbar-note{width:100%}}
-
-.paid-cell strong{display:block;font-size:12px;color:#174b36;white-space:nowrap}
-.paid-cell small{display:block;margin-top:3px;color:#64748b;white-space:nowrap}
-.btn-edit{padding:7px 12px;font-size:11px;background:#e8f0fa;color:#1e4f7e;border:1px solid #c9d9eb}
-.edit-modal[hidden]{display:none}
-.edit-modal{position:fixed;inset:0;z-index:1000;background:rgba(15,23,42,.52);display:flex;align-items:center;justify-content:center;padding:18px}
-.edit-dialog{width:min(520px,100%);background:#fff;border-radius:14px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.22)}
-.edit-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
-.edit-dialog-head h3{margin:0 0 5px}.edit-dialog-head p{margin:0;color:#64748b;font-size:13px}
-.modal-close{border:0;background:#f1f5f9;border-radius:8px;width:32px;height:32px;font-size:22px;cursor:pointer}
-.edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.edit-fields label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:#334155}
-.edit-fields input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-.edit-hint{font-size:12px;color:#64748b;line-height:1.5;margin:15px 0}
-.edit-actions{display:flex;justify-content:flex-end;gap:9px}
-.btn-secondary{background:#eef2f7;color:#334155}
-@media(max-width:560px){.edit-fields{grid-template-columns:1fr}}
-
-.paid-cell input{accent-color:#16a34a}
-.paid-cell input:checked{accent-color:#16a34a}
-.paid-cell input:disabled{opacity:1;filter:none}
-.arrears-cell strong{display:block;color:#b42318;font-size:12px;white-space:nowrap}
-.arrears-remark{min-width:170px;max-width:250px;font-size:11px;line-height:1.45;color:#9a3412}
-.fully-paid{color:#15803d;font-weight:700}
-
-.table-wrap{overflow:auto;position:relative}
-.table-wrap table{min-width:1450px}
-.table-wrap th:last-child,.table-wrap td.action-cell{position:sticky;right:0;background:#fff;z-index:2;box-shadow:-5px 0 8px rgba(15,23,42,.06);min-width:76px;text-align:center}
-.table-wrap th:last-child{z-index:3;background:#f7f9fc}
-.action-cell .btn-edit{display:inline-flex;align-items:center;justify-content:center;visibility:visible;opacity:1;white-space:nowrap}
-.arrears-cell{min-width:105px;white-space:nowrap}
-.arrears-remark{min-width:190px;max-width:260px;white-space:normal}
-</style></head><body>
-<header class="header"><div class="header-inner"><img class="logo" src="../assets/logo.png" onerror="this.src='../logo.png'" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN 01</h1><p>PENGURUSAN MAINTENANCE</p></div><div class="header-actions"><a class="header-btn" href="../dashboard.html">← DASHBOARD PPAI</a><button class="header-btn" id="logout" type="button">LOG KELUAR</button></div></div></header>
-<section class="banner"><img src="../assets/banner.jpg" onerror="this.src='../banner.jpg'" alt=""><div class="banner-overlay"><div class="banner-content"><h2>Jana Bil Bulanan</h2><p>Jana, semak dan LOCK bil maintenance mengikut bulan.</p></div></div></section>
-<main class="container"><nav class="nav"><a href="index.html">Dashboard</a><a class="active" href="jana-bil.html">Jana Bil</a><a href="pembayaran.html">Rekod Pembayaran</a><a href="bil.html">Senarai Bil</a><a href="penyata.html">Penyata Akaun</a><a href="kredit.html">Resident Credit</a><a href="laporan.html">Laporan PDF</a></nav>
-<div class="heading"><h2>Jana Bil Bulanan</h2><p>Pilih bulan untuk menjana rekod bil sebagai DRAFT. Semak semua pecahan caj sebelum LOCK.</p></div>
-<section class="panel billing-controls"><div class="filters"><div class="field"><label for="month">Bulan Billing</label><input id="month" type="month" value="2026-12"></div><div class="field"><label for="block">Blok</label><select id="block"><option value="">Semua Blok</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="3A">3A</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div><div class="field"><label>Status Bil</label><div id="billingState" class="status-pill">Belum disemak</div></div><div class="field"><label> </label><span class="note">Kadar: Maintenance RM80 · Kenderaan tambahan RM10 · Parking RM20</span></div><div class="filter-action"><button class="btn" id="checkMonth" type="button">SEMAK BULAN</button></div></div><div class="billing-toolbar"><div class="actions"><button class="btn" id="generateBtn" type="button">JANA BIL</button><button class="btn btn-danger" id="lockBtn" type="button" disabled>LOCK BIL</button></div><div class="toolbar-note">Semak pecahan caj dan tanda kategori yang telah dijelaskan.</div></div><p class="summary-note">Jana Bil hanya menghasilkan DRAFT. LOCK ialah tindakan kekal dan akan mengunci semua rekod DRAFT bagi bulan tersebut.</p><div id="pageStatus" class="status">Pilih bulan dan klik Semak Bulan.</div></section>
-<section class="grid stats"><div class="stat"><span>Jumlah Rekod</span><strong id="count">—</strong></div><div class="stat"><span>Jumlah Caj</span><strong id="charges">—</strong></div><div class="stat"><span>Jumlah Dibayar</span><strong id="paid">—</strong></div><div class="stat"><span>Jumlah Tunggakan</span><strong id="balance">—</strong></div></section>
-<section class="panel"><h3>Pecahan Bil Mengikut Unit</h3><div class="table-wrap"><table><thead><tr><th>Unit</th><th>Nama Penduduk</th><th>Kenderaan</th><th>Status Bil</th><th class="num">Jumlah Bil</th><th class="category">Bulanan Paid</th><th class="category">Extra Paid</th><th class="category">Parking Paid</th><th class="category">Penambahan Paid</th><th class="num">Tunggakan</th><th>Remark</th><th>Tindakan</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">Tiada rekod untuk dipaparkan.</td></tr></tbody></table></div></section>
-
-
-<div id="editModal" class="edit-modal" hidden>
-  <div class="edit-dialog">
-    <div class="edit-dialog-head"><div><h3>Edit Bayaran Kategori</h3><p id="editUnit"></p></div><button type="button" class="modal-close" id="closeEditTop">×</button></div>
-    <div class="edit-fields">
-      <label>Bulanan Paid (RM)<input id="editBulanan" type="number" min="0" step="0.01"></label>
-      <label>Extra Paid (RM)<input id="editExtra" type="number" min="0" step="0.01"></label>
-      <label>Parking Paid (RM)<input id="editParking" type="number" min="0" step="0.01"></label>
-      <label>Penambahan Paid (RM)<input id="editPenambahan" type="number" min="0" step="0.01"></label>
-    </div>
-    <p class="edit-hint">Masukkan jumlah sebenar yang telah dibayar. Bayaran separa dibenarkan; jumlah tidak boleh melebihi caj kategori.</p>
-    <div class="edit-actions"><button type="button" class="btn btn-secondary" id="cancelEdit">BATAL</button><button type="button" class="btn" id="saveCategoryEdit">SIMPAN</button></div>
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d4d">
+<title>Jana Bil | Alam Idaman</title>
+<link rel="stylesheet" href="assets/maintenance.css">
+<style>
+:root{--jana-ink:#17324d;--jana-muted:#64748b;--jana-line:#e2e8f0;--jana-soft:#f5f8fc;--jana-blue:#174f7a;--jana-green:#17643b;--jana-red:#a12e2e}
+.container{max-width:1480px}.heading{margin:22px 0 16px}.heading h2{margin-bottom:5px}.heading p{color:var(--jana-muted);margin:0}
+.jana-panel{padding:20px}.jana-filters{display:grid;grid-template-columns:minmax(180px,1fr) minmax(160px,.8fr) minmax(170px,.8fr) auto;gap:14px;align-items:end}
+.jana-filters .field{min-width:0}.jana-filters label{display:block;margin-bottom:7px;font-weight:700;color:var(--jana-ink)}
+.jana-filters input,.jana-filters select{width:100%;min-height:44px;border:1px solid #cbd5e1;border-radius:9px;padding:9px 12px;background:#fff;color:#1e293b;font:inherit}
+.jana-rate{background:var(--jana-soft);border:1px solid var(--jana-line);border-radius:10px;padding:12px 14px;color:#52657a;font-size:13px;line-height:1.6;margin-top:15px}
+.jana-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.jana-actions .btn{min-height:42px;padding:10px 18px;border-radius:9px;font-weight:800}.jana-actions .btn-primary{background:var(--jana-blue);color:#fff}.jana-actions .btn-lock{background:#8c2f2f;color:#fff}.jana-actions button:disabled{opacity:.45;cursor:not-allowed}
+.jana-hint{font-size:13px;color:var(--jana-muted);line-height:1.55;margin:13px 0 0}.jana-status{margin-top:15px;padding:11px 13px;border-radius:9px;background:#f1f5f9;color:#475569;border:1px solid var(--jana-line);font-size:13px;line-height:1.5}.jana-status.success{background:#effaf3;border-color:#c8ead3;color:#17643b}.jana-status.error{background:#fff1f1;border-color:#f2caca;color:#9b2525}
+.jana-state{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border-radius:9px;font-size:13px;font-weight:800;background:#eef2f7;color:#475569}.jana-state:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.jana-state.draft{background:#fff7df;color:#805b00}.jana-state.locked{background:#eaf7ef;color:#17643b}
+.jana-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0}.jana-stat{background:#fff;border:1px solid var(--jana-line);border-radius:11px;padding:15px 17px;min-width:0}.jana-stat span{display:block;color:var(--jana-muted);font-size:12px;font-weight:700;margin-bottom:7px}.jana-stat strong{font-size:21px;color:var(--jana-ink);font-weight:850;overflow-wrap:anywhere}
+.jana-table-panel{padding:18px 0 0;overflow:hidden}.jana-table-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 18px 14px}.jana-table-head h3{margin:0;color:var(--jana-ink)}.jana-table-head p{margin:4px 0 0;color:var(--jana-muted);font-size:12px}.jana-table-wrap{overflow:auto;border-top:1px solid var(--jana-line)}.jana-table{width:100%;border-collapse:separate;border-spacing:0;min-width:1120px}.jana-table th{background:#f7f9fc;color:#52657a;font-size:11px;text-transform:uppercase;letter-spacing:.035em;font-weight:800;padding:12px 11px;white-space:nowrap;border-bottom:1px solid var(--jana-line)}.jana-table td{padding:11px;border-bottom:1px solid #edf1f5;font-size:13px;color:#334155;white-space:nowrap}.jana-table tbody tr:hover{background:#f8fbff}.jana-table .num{text-align:right;font-variant-numeric:tabular-nums}.jana-table .unit-cell{font-weight:800;color:var(--jana-ink)}.jana-table .charge-cell{text-align:right;white-space:nowrap}.jana-charge-mark{display:inline-flex;align-items:center;gap:7px;margin-left:8px;vertical-align:middle}.jana-charge-mark input{width:16px;height:16px;accent-color:var(--jana-green);cursor:pointer;vertical-align:middle}.jana-charge-mark input:disabled{opacity:.55;cursor:wait}.jana-charge-mark input:disabled:not(:checked){cursor:not-allowed}.jana-charge-mark label{font-size:10px;color:var(--jana-muted);cursor:pointer}.jana-table .vacant-row{background:#fff8f8}.jana-table .vacant-row td{color:#9b3333}.jana-table .empty-cell{text-align:center;padding:28px;color:var(--jana-muted);white-space:normal}.jana-status-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff4d6;color:#805b00;font-size:11px;font-weight:800}.jana-status-pill.locked{background:#e6f4ea;color:#17633a}
+@media(max-width:900px){.jana-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.jana-filters .filter-action{grid-column:1/-1}.jana-filters .filter-action button{width:100%}}
+@media(max-width:600px){.jana-panel{padding:15px}.jana-filters{grid-template-columns:1fr}.jana-filters .filter-action{grid-column:auto}.jana-actions{display:grid;grid-template-columns:1fr 1fr}.jana-actions .btn{width:100%;padding:9px 8px}.jana-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.jana-stat{padding:12px}.jana-stat strong{font-size:18px}.jana-table-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner"><img class="logo" src="../assets/logo.png" onerror="this.src='../logo.png'" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN</h1><p>PENGURUSAN MAINTENANCE</p></div><div class="header-actions"><a class="header-btn" href="../dashboard.html">← DASHBOARD PPAI</a><button class="header-btn" id="logout" type="button">LOG KELUAR</button></div></div></header>
+<section class="banner"><img src="../assets/banner.jpg" onerror="this.src='../banner.jpg'" alt=""><div class="banner-overlay"><div class="banner-content"><h2>Jana Bil Bulanan</h2><p>Jana, pantau perubahan dan LOCK bil maintenance mengikut bulan.</p></div></div></section>
+<main class="container">
+<nav class="nav"><a href="index.html">Dashboard</a><a class="active" href="jana-bil.html">Jana Bil</a><a href="pembayaran.html">Rekod Pembayaran</a><a href="bil.html">Senarai Bil</a><a href="penyata.html">Penyata Akaun</a><a href="kredit.html">Resident Credit</a><a href="laporan.html">Laporan PDF</a></nav>
+<div class="heading"><h2>Jana Bil Bulanan</h2><p>Semak bil DRAFT, pantau penanda bayaran dan kunci semua bil apabila selesai.</p></div>
+<section class="panel jana-panel">
+  <div class="jana-filters">
+    <div class="field"><label for="month">Bulan Billing</label><input id="month" type="month"></div>
+    <div class="field"><label for="block">Pilihan Blok</label><select id="block"><option value="ALL">Semua Blok</option><option value="01">Blok 01</option><option value="02">Blok 02</option><option value="03">Blok 03</option><option value="3A">Blok 3A</option><option value="05">Blok 05</option><option value="06">Blok 06</option><option value="07">Blok 07</option><option value="08">Blok 08</option><option value="09">Blok 09</option><option value="10">Blok 10</option><option value="11">Blok 11</option><option value="12">Blok 12</option></select></div>
+    <div class="field"><label>Status Bil</label><div id="billingState" class="jana-state">Belum disemak</div></div>
+    <div class="filter-action"><button class="btn btn-primary" id="checkMonth" type="button">PAPAR REKOD</button></div>
   </div>
-</div>
-
+  <div class="jana-rate"><strong>Kadar bil:</strong> Maintenance RM80 / unit &nbsp;·&nbsp; Kenderaan tambahan RM10 setiap satu selepas 5 kenderaan &nbsp;·&nbsp; Parking RM20 setiap petak.<br>Semua kenderaan berstatus ACTIVE dan INACTIVE diambil kira.</div>
+  <div class="jana-actions"><button class="btn btn-primary" id="generateBtn" type="button" disabled>JANA BIL</button><button class="btn jana-lock-btn" id="lockBtn" type="button" disabled>LOCK SEMUA BIL</button></div>
+  <p class="jana-hint">Checkbox di sebelah setiap caj ialah penanda pemantauan DRAFT bagi komponen tersebut. Tandaan disimpan berasingan dan tidak dianggap sebagai transaksi pembayaran. Selepas LOCK, pembayaran sebenar direkod melalui menu Rekod Pembayaran dan diagihkan FIFO.</p>
+  <div id="pageStatus" class="jana-status" role="status" aria-live="polite">Memuatkan rekod bulan semasa...</div>
+</section>
+<section class="jana-stats">
+  <div class="jana-stat"><span>JUMLAH UNIT DIPAPARKAN</span><strong id="count">—</strong></div>
+  <div class="jana-stat"><span>JUMLAH CAJ</span><strong id="charges">—</strong></div>
+  <div class="jana-stat"><span>JUMLAH DIBAYAR</span><strong id="paid">—</strong></div>
+  <div class="jana-stat"><span>JUMLAH TUNGGAKAN</span><strong id="balance">—</strong></div>
+</section>
+<section class="panel jana-table-panel">
+  <div class="jana-table-head"><div><h3>Pecahan Bil Mengikut Unit</h3><p id="tableCaption">Pilih bulan dan tekan Papar Rekod.</p></div></div>
+  <div class="jana-table-wrap"><table class="jana-table"><thead><tr><th>Unit</th><th>Nama Penduduk</th><th class="num">Kenderaan</th><th>Status Bil</th><th class="num">Jumlah</th><th class="num">Maintenance</th><th class="num">Extra Kenderaan</th><th class="num">Parking</th><th class="num">Penambahan</th><th class="num">Pelarasan</th></tr></thead><tbody id="rows"><tr><td colspan="10" class="empty-cell">Memuatkan rekod...</td></tr></tbody></table></div>
+</section>
+</main>
+<footer class="footer"><strong>ALAM IDAMAN</strong><br>PPAI · Taman Tasik Puchong</footer>
 <script>
 let janaRows=[];
-function pageInit(){ $('closeEditTop').addEventListener('click',closeCategoryEdit); $('cancelEdit').addEventListener('click',closeCategoryEdit); $('saveCategoryEdit').addEventListener('click',saveCategoryEdit); $('checkMonth').addEventListener('click',loadMonth); $('generateBtn').addEventListener('click',generateBills); $('lockBtn').addEventListener('click',lockBills); $('month').addEventListener('change',loadMonth); $('block').addEventListener('change',renderRows); loadMonth(); }
-function money(v){return typeof window.money==='function'?window.money(Number(v||0)):'RM'+Number(v||0).toFixed(2);}
-function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+let monthRecords=[];
+function pageInit(){
+  const monthInput=$('month');
+  if(!monthInput.value){const now=new Date();monthInput.value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');}
+  $('checkMonth').addEventListener('click',loadMonth);
+  $('generateBtn').addEventListener('click',generateBills);
+  $('lockBtn').addEventListener('click',lockBills);
+  monthInput.addEventListener('change',()=>{resetView();loadMonth();});
+  $('block').addEventListener('change',()=>renderRows(filterBlock(monthRecords)));
+  loadMonth();
+}
+function resetView(){
+  $('rows').innerHTML='<tr><td colspan="10" class="empty-cell">Memuatkan rekod...</td></tr>';
+  $('generateBtn').disabled=true;$('lockBtn').disabled=true;
+  $('billingState').textContent='Menyemak...';$('billingState').className='jana-state';
+  $('count').textContent='—';$('charges').textContent='—';$('paid').textContent='—';$('balance').textContent='—';
+  janaRows=[];monthRecords=[];
+}
+function janaMoney(value){return 'RM '+Number(value||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function janaEsc(value){return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function janaStatus(id,message,type){const el=$(id);el.textContent=message;el.className='jana-status'+(type?' '+type:'');}
 function totals(rows){return rows.reduce((a,x)=>{a.charge+=Number(x.totalCharges||0);a.paid+=Number(x.totalPaid||0);a.balance+=Number(x.outstanding||0);return a;},{charge:0,paid:0,balance:0});}
-function visibleRows(){const block=$('block').value.toUpperCase();return janaRows.filter(x=>!block||String(x.unit||'').toUpperCase().indexOf(block+'-')===0||String(x.unit||'').toUpperCase().indexOf(block)===0);}
-function arrearsInfo(x){const charges={bulanan:Number(x.maintenanceFee||0),extra:Number(x.extraVehicleFee||0),parking:Number(x.parkingFee||0),penambahan:Number(x.additionalPayment||0)};const flags={bulanan:x.bulananPaid===true,extra:x.extraPaid===true,parking:x.parkingPaid===true,penambahan:x.penambahanPaid===true};const amounts=x.categoryPaidAmounts||{};const names={bulanan:'Bulanan',extra:'Extra Kenderaan',parking:'Parking',penambahan:'Penambahan'};const items=[];let total=0;Object.keys(charges).forEach(key=>{const paid=flags[key]?charges[key]:Math.min(charges[key],Number(amounts[key]||0));const due=Math.max(0,charges[key]-paid);if(due>0.009){total+=due;items.push(names[key]+' '+money(due));}});return {total:Math.round(total*100)/100,remark:items.join(', ')};}
-function paidCell(x,category,flag,amount){const checked=x[flag]===true;const disabled=Number(amount||0)<=0||String(x.status||'').toUpperCase()==='LOCKED';return `<td class="category paid-cell"><label class="paid-toggle"><input type="checkbox" data-billing-id="${esc(x.billingId)}" data-unit="${esc(x.unit)}" data-category="${category}" ${checked?'checked':''} ${disabled?'disabled':''}><span class="checkmark"></span></label><small>${checked?'TRUE':'FALSE'}</small></td>`;}
-function renderRows(){const rows=visibleRows();const t=totals(rows);$('count').textContent=rows.length;$('charges').textContent=money(t.charge);$('paid').textContent=money(t.paid);$('balance').textContent=money(t.balance);$('rows').innerHTML=rows.length?rows.map(x=>`<tr class="${String(x.residentName||'').trim().toUpperCase()==='RUMAH KOSONG'?'vacant-row':''}"><td class="unit-cell"><b>${esc(x.unit)}</b></td><td>${esc(x.residentName||'—')}</td><td>${Number(x.vehicleCount||0)}</td><td><span class="status-pill ${String(x.status||'').toLowerCase()}">${esc(x.status||'—')}</span></td><td class="num">${money(x.totalCharges)}</td>${paidCell(x,'maintenance','bulananPaid',x.maintenanceFee)}${paidCell(x,'extraVehicle','extraPaid',x.extraVehicleFee)}${paidCell(x,'parking','parkingPaid',x.parkingFee)}${paidCell(x,'additional','penambahanPaid',x.additionalPayment)}<td class="num arrears-cell">${arrearsInfo(x).total>0?`<strong>${money(arrearsInfo(x).total)}</strong>`:money(0)}</td><td class="arrears-remark">${arrearsInfo(x).remark?esc(arrearsInfo(x).remark):'<span class="fully-paid">Selesai</span>'}</td><td class="action-cell"><button class="btn btn-edit" type="button" data-edit-unit="${esc(x.unit)}">EDIT</button></td></tr>`).join(''):'<tr><td colspan="12" class="empty">Tiada rekod bil untuk blok ini.</td></tr>';document.querySelectorAll('.paid-cell input').forEach(el=>el.addEventListener('change',updatePaidFlag));document.querySelectorAll('[data-edit-unit]').forEach(el=>el.addEventListener('click',()=>openCategoryEdit(el.dataset.editUnit)));}
-async function updatePaidFlag(e){const el=e.currentTarget;const payload={billingId:el.dataset.billingId,unit:el.dataset.unit,category:el.dataset.category,paid:el.checked};el.disabled=true;try{await api('updateBillingCategoryPaid',payload);const row=janaRows.find(x=>String(x.billingId)===String(payload.billingId));if(row){const map={maintenance:'bulananPaid',extraVehicle:'extraPaid',parking:'parkingPaid',additional:'penambahanPaid'};row[map[payload.category]]=payload.paid;}const label=el.closest('td').querySelector('small');if(label)label.textContent=payload.paid?'TRUE':'FALSE';status('pageStatus','Status Paid berjaya dikemas kini.','success');}catch(err){el.checked=!payload.paid;status('pageStatus',err.message,'error');}finally{el.disabled=Number(el.closest('td').querySelector('small').textContent.replace(/[^0-9.]/g,''))<=0||String((janaRows.find(x=>String(x.billingId)===String(payload.billingId))||{}).status||'').toUpperCase()==='LOCKED';}}
-async function openCategoryEdit(unit){const x=janaRows.find(row=>String(row.unit).toUpperCase()===String(unit).toUpperCase());if(!x)return;$('editUnit').textContent=x.unit+' · '+(x.residentName||'');$('editBulanan').max=Number(x.maintenanceFee||0);$('editExtra').max=Number(x.extraVehicleFee||0);$('editParking').max=Number(x.parkingFee||0);$('editPenambahan').max=Number(x.additionalPayment||0);$('editModal').dataset.unit=x.unit;$('editModal').hidden=false;try{const result=await api('getBillingCategoryAmounts',{month:$('month').value,unit:x.unit});$('editBulanan').value=result.paid.bulananPaid;$('editExtra').value=result.paid.extraPaid;$('editParking').value=result.paid.parkingPaid;$('editPenambahan').value=result.paid.penambahanPaid;}catch(err){closeCategoryEdit();status('pageStatus',err.message,'error');}}
-function closeCategoryEdit(){$('editModal').hidden=true;}
-async function saveCategoryEdit(){const unit=$('editModal').dataset.unit;const payload={month:$('month').value,unit:unit,bulananPaid:$('editBulanan').value,extraPaid:$('editExtra').value,parkingPaid:$('editParking').value,penambahanPaid:$('editPenambahan').value};try{$('saveCategoryEdit').disabled=true;await api('saveBillingCategoryAmounts',payload);const x=janaRows.find(row=>String(row.unit).toUpperCase()===String(unit).toUpperCase());closeCategoryEdit();renderRows();status('pageStatus','Jumlah bayaran kategori berjaya disimpan.','success');}catch(e){status('pageStatus',e.message,'error');}finally{$('saveCategoryEdit').disabled=false;}}
-async function loadMonth(){const month=$('month').value;if(!month){status('pageStatus','Sila pilih bulan billing.','error');return;}try{status('pageStatus','Menyemak rekod bulan '+month+'...');$('checkMonth').disabled=true;const r=await api('getMonthlyBilling',{month,status:'ALL'});janaRows=r.records||[];renderRows();const locked=janaRows.some(x=>String(x.status).toUpperCase()==='LOCKED');const draft=janaRows.some(x=>String(x.status).toUpperCase()==='DRAFT');if(locked){$('billingState').textContent='LOCKED';$('billingState').className='status-pill locked';$('generateBtn').disabled=true;$('lockBtn').disabled=true;status('pageStatus','Bil bulan ini telah LOCKED.');}else if(draft){$('billingState').textContent='DRAFT';$('billingState').className='status-pill draft';$('generateBtn').disabled=true;$('lockBtn').disabled=false;status('pageStatus','Rekod DRAFT ditemui. Semak pecahan caj sebelum LOCK.','success');}else{$('billingState').textContent='Belum Dijana';$('billingState').className='status-pill';$('generateBtn').disabled=false;$('lockBtn').disabled=true;status('pageStatus','Belum ada bil untuk bulan ini. Anda boleh jana bil.');}}catch(e){status('pageStatus',e.message,'error');}finally{$('checkMonth').disabled=false;}}
-async function generateBills(){const month=$('month').value;if(!month)return;if(!confirm('Jana bil untuk '+month+'? Sistem akan mencipta rekod DRAFT bagi semua unit ACTIVE termasuk unit VACANT.'))return;try{$('generateBtn').disabled=true;status('pageStatus','Sedang menjana bil DRAFT...');await api('generateMonthlyBilling',{month});await loadMonth();status('pageStatus','Bil berjaya dijana sebagai DRAFT. Semak pecahan caj sebelum LOCK.','success');}catch(e){status('pageStatus',e.message,'error');await loadMonth();}}
-async function lockBills(){const month=$('month').value;if(!confirm('Pengesahan akhir: LOCK semua bil DRAFT bagi '+month+'? Semua rekod bulan ini akan di-LOCK. Bayaran hanya direkod selepas LOCK melalui tab Rekod Pembayaran.'))return;try{$('lockBtn').disabled=true;status('pageStatus','Sedang LOCK semua bil DRAFT...');const r=await api('lockMonthlyBilling',{month});await loadMonth();status('pageStatus',(r.lockedRecords||0)+' bil berjaya di-LOCK.','success');}catch(e){status('pageStatus',e.message,'error');$('lockBtn').disabled=false;}}
-</script></main><footer class="footer"><strong>ALAM IDAMAN</strong><br>PPAI · Taman Tasik Puchong</footer>
-<script src="assets/maintenance.js"></script><script>document.getElementById('logout').addEventListener('click',logout);auth().then(ok=>{if(ok&&window.pageInit)pageInit();}).catch(e=>{const s=document.getElementById('pageStatus');if(s)status('pageStatus',e.message,'error');});</script></body></html>
+function isVacantUnit(x){const values=[x.unitStatus,x.residentStatus,x.occupancyStatus,x.statusRumah,x.residentName,x.ownerName].filter(Boolean).map(v=>String(v).trim().toUpperCase());return x.isVacant===true||values.some(v=>v==='VACANT'||v==='KOSONG'||v.includes('RUMAH KOSONG'));}
+function normalizeBlockCode(value){const block=String(value||'').trim().toUpperCase();return /^\d+$/.test(block)?String(Number(block)):block;}function getBlockFromUnit(value){const parts=String(value||'').trim().toUpperCase().split('-').filter(Boolean);if(!parts.length)return '';return normalizeBlockCode(['B','BLOCK','BLOK'].includes(parts[0])&&parts.length>1?parts[1]:parts[0]);}
+function filterBlock(rows){const block=normalizeBlockCode($('block').value);return !block||block==='ALL'?rows:(rows||[]).filter(x=>getBlockFromUnit(x.unit)===block);}
+function renderRows(rows){
+  janaRows=rows||[];const t=totals(janaRows);
+  $('count').textContent=janaRows.length.toLocaleString('en-MY');$('charges').textContent=janaMoney(t.charge);$('paid').textContent=janaMoney(t.paid);$('balance').textContent=janaMoney(t.balance);
+  $('tableCaption').textContent=$('block').value==='ALL'?'Paparan semua blok':'Paparan Blok '+$('block').value;
+  $('rows').innerHTML=janaRows.length?janaRows.map((x,i)=>{
+    const draft=String(x.status||'').toUpperCase()==='DRAFT';
+    const marks=x.paymentMarks||{};
+    const chargeCell=(component,value)=>{const checked=marks[component]===true;const disabled=!draft||Number(value||0)<=0;const checkbox=draft?`<span class="jana-charge-mark"><input type="checkbox" aria-label="Tanda ${component} sudah dibayar untuk ${janaEsc(x.unit)}" ${checked?'checked':''} ${disabled?'disabled':''} onchange="togglePaymentMark(${i},'${component}',this)"></span>`:'';return `<td class="charge-cell">${janaMoney(value)}${checkbox}</td>`;};
+    return `<tr class="${isVacantUnit(x)?'vacant-row':''}"><td class="unit-cell">${janaEsc(x.unit)}</td><td>${janaEsc(x.residentName||'—')}</td><td class="num">${Number(x.vehicleCount||0)}</td><td><span class="jana-status-pill ${String(x.status).toUpperCase()==='LOCKED'?'locked':''}">${janaEsc(x.status||'—')}</span></td><td class="num"><strong>${janaMoney(x.totalCharges)}</strong></td>${chargeCell('maintenance',x.maintenanceFee)}${chargeCell('extraVehicle',x.extraVehicleFee)}${chargeCell('parking',x.parkingFee)}${chargeCell('additional',x.additionalPayment)}${chargeCell('adjustment',x.adjustment)}</tr>`;
+  }).join(''):'<tr><td colspan="10" class="empty-cell">Tiada rekod untuk pilihan bulan / blok ini.</td></tr>';
+}
+async function togglePaymentMark(index,component,checkbox){
+  const x=janaRows[index];if(!x||!checkbox)return;const checked=checkbox.checked;checkbox.disabled=true;
+  try{const r=await api('updateBillingPaymentMark',{billingId:x.billingId,component:component,paid:checked?'true':'false'});if(!r||r.success===false)throw new Error(r&&r.message||'Gagal menyimpan penanda bayaran.');x.paymentMarks=x.paymentMarks||{};x.paymentMarks[component]=checked;janaStatus('pageStatus','Penanda '+component+' bagi '+x.unit+' berjaya disimpan.','success');}
+  catch(e){checkbox.checked=!checked;janaStatus('pageStatus',e.message||'Gagal menyimpan penanda bayaran.','error');}
+  finally{checkbox.disabled=!['DRAFT'].includes(String(x.status||'').toUpperCase())||Number(({maintenance:x.maintenanceFee,extraVehicle:x.extraVehicleFee,parking:x.parkingFee,additional:x.additionalPayment,adjustment:x.adjustment})[component]||0)<=0;}
+}
+async function loadMonth(){
+  const month=$('month').value;if(!month){janaStatus('pageStatus','Sila pilih bulan billing.','error');return;}
+  $('checkMonth').disabled=true;$('generateBtn').disabled=true;$('lockBtn').disabled=true;
+  janaStatus('pageStatus','Sedang memuatkan rekod bagi '+month+'...');
+  try{
+    const r=await api('getMonthlyBilling',{month:month,status:'ALL'});
+    if(!r||r.success===false)throw new Error(r&&r.message||'Tidak berjaya mendapatkan rekod bil.');
+    monthRecords=Array.isArray(r.records)?r.records:[];const rows=filterBlock(monthRecords);renderRows(rows);
+    const locked=monthRecords.some(x=>String(x.status||'').toUpperCase()==='LOCKED');
+    const draft=monthRecords.some(x=>String(x.status||'').toUpperCase()==='DRAFT');
+    if(locked){$('billingState').textContent='LOCKED';$('billingState').className='jana-state locked';$('generateBtn').disabled=true;$('lockBtn').disabled=true;janaStatus('pageStatus','Bil bulan ini telah LOCKED. Penanda checkbox tidak lagi boleh diubah.','success');}
+    else if(draft){$('billingState').textContent='DRAFT';$('billingState').className='jana-state draft';$('generateBtn').disabled=true;$('lockBtn').disabled=false;janaStatus('pageStatus','Bil DRAFT ditemui. Penanda setiap komponen caj kekal disimpan. Perubahan kenderaan akan dikemas kini melalui proses sync. LOCK akan melibatkan semua blok.','success');}
+    else{$('billingState').textContent='Belum Dijana';$('billingState').className='jana-state';$('generateBtn').disabled=false;$('lockBtn').disabled=true;janaStatus('pageStatus','Belum ada bil untuk bulan ini. Klik JANA BIL untuk mencipta rekod DRAFT.');}
+  }catch(e){monthRecords=[];renderRows([]);$('billingState').textContent='Ralat';$('billingState').className='jana-state';$('generateBtn').disabled=true;$('lockBtn').disabled=true;janaStatus('pageStatus',e.message||'Gagal memuatkan rekod bil.','error');}
+  finally{$('checkMonth').disabled=false;}
+}
+async function generateBills(){
+  const month=$('month').value;if(!month){janaStatus('pageStatus','Sila pilih bulan billing.','error');return;}
+  if(monthRecords.length){janaStatus('pageStatus','Rekod bil untuk bulan ini sudah wujud. Muat semula rekod atau semak senarai bil; sistem tidak menjana salinan kedua.','error');return;}
+  if(!confirm('Jana bil DRAFT untuk '+month+' bagi semua unit ACTIVE? Semua kenderaan ACTIVE dan INACTIVE akan dikira; 5 kenderaan pertama dikecualikan daripada caj tambahan.'))return;
+  $('generateBtn').disabled=true;$('checkMonth').disabled=true;
+  janaStatus('pageStatus','Sedang menjana bil DRAFT. Sila tunggu...');
+  try{
+    const r=await api('generateMonthlyBilling',{month:month});
+    if(!r||r.success===false)throw new Error(r&&r.message||'Server tidak mengesahkan proses Jana Bil.');
+    monthRecords=Array.isArray(r.records)?r.records:[];
+    renderRows(filterBlock(monthRecords));
+    $('billingState').textContent='DRAFT';$('billingState').className='jana-state draft';
+    $('generateBtn').disabled=true;$('lockBtn').disabled=!(Number(r.totalUnits||monthRecords.length)>0);
+    janaStatus('pageStatus','Berjaya menjana '+Number(r.totalUnits||monthRecords.length)+' rekod DRAFT. Anda boleh pantau penanda Sudah Bayar dan semak pecahan sebelum LOCK.','success');
+  }catch(e){
+    const errorMessage = e && e.message ? e.message : String(e || 'Ralat tidak diketahui.');
+    // Muat semula keadaan server, kemudian paparkan semula ralat asal.
+    // Sebelum ini loadMonth() menimpa mesej ralat dengan mesej "Belum ada bil".
+    await loadMonth();
+    janaStatus('pageStatus','Gagal menjana bil: '+errorMessage,'error');
+    $('generateBtn').disabled = monthRecords.length > 0;
+    $('lockBtn').disabled = !monthRecords.some(x => String(x.status || '').toUpperCase() === 'DRAFT');
+  }finally{$('checkMonth').disabled=false;}
+}
+async function lockBills(){
+  const month=$('month').value;if(!month)return;
+  if(!confirm('Sahkan LOCK SEMUA bil DRAFT bagi '+month+'? Semua blok akan dikunci, bukan blok yang sedang dipaparkan sahaja. Selepas LOCK, rekod pembayaran sebenar dibuat melalui menu Rekod Pembayaran dan diagihkan FIFO.'))return;
+  $('lockBtn').disabled=true;$('checkMonth').disabled=true;janaStatus('pageStatus','Sedang LOCK semua bil DRAFT...');
+  try{const r=await api('lockMonthlyBilling',{month:month});if(!r||r.success===false)throw new Error(r&&r.message||'Gagal LOCK bil.');await loadMonth();janaStatus('pageStatus',Number(r.lockedRecords||0)+' rekod berjaya di-LOCK. Rekod pembayaran sebenar kini boleh dibuat melalui menu Rekod Pembayaran.','success');}
+  catch(e){janaStatus('pageStatus',e.message||'Gagal LOCK bil.','error');$('lockBtn').disabled=false;$('checkMonth').disabled=false;}
+}
+</script>
+<script src="assets/maintenance.js"></script>
+<script>
+document.getElementById('logout').addEventListener('click',logout);
+auth().then(ok=>{if(ok&&window.pageInit)pageInit();}).catch(e=>{const el=document.getElementById('pageStatus');if(el){el.textContent=e.message||'Gagal mengesahkan sesi login.';el.className='jana-status error';}});
+</script>
+</body>
+</html>
