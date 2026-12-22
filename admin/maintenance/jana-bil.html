@@ -5,120 +5,20 @@
 <section class="banner"><img src="../assets/banner.jpg" onerror="this.src='../banner.jpg'" alt=""><div class="banner-overlay"><div class="banner-content"><h2>Jana Bil Bulanan</h2><p>Jana, semak dan LOCK bil maintenance mengikut bulan.</p></div></div></section>
 <main class="container"><nav class="nav"><a href="index.html">Dashboard</a><a class="active" href="jana-bil.html">Jana Bil</a><a href="pembayaran.html">Rekod Pembayaran</a><a href="bil.html">Senarai Bil</a><a href="penyata.html">Penyata Akaun</a><a href="kredit.html">Resident Credit</a><a href="laporan.html">Laporan PDF</a></nav>
 <div class="heading"><h2>Jana Bil Bulanan</h2><p>Pilih bulan untuk menjana rekod bil sebagai DRAFT. Semak semua pecahan caj sebelum LOCK.</p></div>
-<section class="panel"><div class="filters"><div class="field"><label for="month">Bulan Billing</label><input id="month" type="month" value="2026-12"></div><div class="field"><label>Status Bil</label><div id="billingState" class="status-pill">Belum disemak</div></div><div class="field"><label> </label><span class="note">Kadar: Maintenance RM80 · Kenderaan tambahan RM10 · Parking RM20</span></div><div class="filter-action"><button class="btn" id="checkMonth" type="button">SEMAK BULAN</button></div></div><div class="actions" style="margin-top:14px"><button class="btn" id="generateBtn" type="button">JANA BIL</button><button class="btn btn-danger" id="lockBtn" type="button" disabled>LOCK BIL</button></div><p class="summary-note">Jana Bil hanya menghasilkan DRAFT. LOCK ialah tindakan kekal dan akan mengunci semua rekod DRAFT bagi bulan tersebut.</p><div id="pageStatus" class="status">Pilih bulan dan klik Semak Bulan.</div></section>
+<section class="panel"><div class="filters"><div class="field"><label for="month">Bulan Billing</label><input id="month" type="month" value="2026-12"></div><div class="field"><label>Status Bil</label><div id="billingState" class="status-pill">Belum disemak</div></div><div class="field"><label> </label><span class="note">Kadar: Maintenance RM80 · Kenderaan tambahan RM10 · Parking RM20</span></div><div class="filter-action"><button class="btn" id="checkMonth" type="button">SEMAK BULAN</button></div></div><div class="actions" style="margin-top:14px"><button class="btn" id="generateBtn" type="button">JANA BIL</button><button class="btn btn-danger" id="lockBtn" type="button" disabled>LOCK BIL</button></div><p class="summary-note">Jana Bil menghasilkan DRAFT untuk semakan. LOCK mengunci snapshot bil; pembayaran direkod selepas LOCK melalui menu Rekod Pembayaran.</p><div id="pageStatus" class="status">Pilih bulan dan klik Semak Bulan.</div></section>
 <section class="grid stats"><div class="stat"><span>Jumlah Rekod</span><strong id="count">—</strong></div><div class="stat"><span>Jumlah Caj</span><strong id="charges">—</strong></div><div class="stat"><span>Jumlah Dibayar</span><strong id="paid">—</strong></div><div class="stat"><span>Jumlah Tunggakan</span><strong id="balance">—</strong></div></section>
-<section class="panel"><h3>Pecahan Bil Mengikut Unit</h3><div class="payment-summary"><div>Unit Dipilih: <strong id="selectedUnits">0</strong></div><div>Jumlah Bayaran Dipilih: <strong id="selectedAmount">RM0.00</strong></div><div>Bayaran Menunggu LOCK: <strong id="pendingAmount">RM0.00</strong></div></div><div class="table-wrap"><table><thead><tr><th>Unit</th><th>Nama Penduduk</th><th>Kenderaan</th><th>Status Bil</th><th class="num">Jumlah Bil</th><th class="category">Bulanan</th><th class="category">Extra Kenderaan</th><th class="category">Parking</th><th class="category">Penambahan</th><th class="num">Jumlah Dipilih</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">Tiada rekod untuk dipaparkan.</td></tr></tbody></table></div><div class="actions" style="margin-top:14px"><button class="btn light" id="clearSelection" type="button">NYAH PILIH SEMUA</button><button class="btn green" id="draftPaymentBtn" type="button" disabled>SIMPAN PEMBAYARAN</button></div><p class="summary-note">Tick kategori yang telah dibayar sahaja. Jumlah Dipilih dikira automatik dan bayaran DRAFT disimpan sebagai menunggu LOCK sebelum diagihkan FIFO.</p></section>
+<section class="panel"><h3>Pecahan Bil Mengikut Unit</h3><div class="table-wrap"><table><thead><tr><th>Unit</th><th>Nama Penduduk</th><th>Kenderaan</th><th>Status Bil</th><th class="num">Jumlah</th><th class="num">Maintenance</th><th class="num">Extra Kenderaan</th><th class="num">Parking</th><th class="num">Penambahan</th><th class="num">Pelarasan</th></tr></thead><tbody id="rows"><tr><td colspan="10" class="empty">Klik Semak Bulan untuk memuatkan rekod.</td></tr></tbody></table></div></section>
 
 <script>
-let janaRows=[];let janaPending=[];let janaBatchReference='';
-function localDateValue(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function pageInit(){ $('checkMonth').addEventListener('click',loadMonth); $('generateBtn').addEventListener('click',generateBills); $('lockBtn').addEventListener('click',lockBills); $('month').addEventListener('change',()=>{resetView();checkSelectedMonthStatus();}); $('rows').addEventListener('change',handlePaymentMarkChange); $('clearSelection').addEventListener('click',clearJanaSelection); $('draftPaymentBtn').addEventListener('click',submitDraftPayments); loadMonth(); }
-function resetView(){ $('rows').innerHTML='<tr><td colspan="10" class="empty">Klik Semak Bulan untuk memuatkan rekod.</td></tr>'; $('generateBtn').disabled=true; $('lockBtn').disabled=true; $('billingState').textContent='Menyemak...'; $('billingState').className='status-pill';janaRows=[];janaPending=[];updateJanaSelection(); }
+let janaRows=[];
+function pageInit(){ $('checkMonth').addEventListener('click',loadMonth); $('generateBtn').addEventListener('click',generateBills); $('lockBtn').addEventListener('click',lockBills); $('month').addEventListener('change',()=>{resetView();checkSelectedMonthStatus();}); loadMonth(); }
+function resetView(){ $('rows').innerHTML='<tr><td colspan="10" class="empty">Klik Semak Bulan untuk memuatkan rekod.</td></tr>'; $('generateBtn').disabled=true; $('lockBtn').disabled=true; $('billingState').textContent='Menyemak...'; $('billingState').className='status-pill'; janaRows=[]; }
 function totals(rows){return rows.reduce((a,x)=>{a.charge+=Number(x.totalCharges||0);a.paid+=Number(x.totalPaid||0);a.balance+=Number(x.outstanding||0);return a;},{charge:0,paid:0,balance:0});}
-function selectedAmount(x){const s=x.selected||{};return Math.round((Number(s.maintenance?x.maintenanceFee:0)+Number(s.extraVehicle?x.extraVehicleFee:0)+Number(s.parking?x.parkingFee:0)+Number(s.additional?x.additionalPayment:0)+Number.EPSILON)*100)/100;}
 function isVacantUnit(x){const values=[x.unitStatus,x.residentStatus,x.occupancyStatus,x.statusRumah,x.residentName,x.ownerName].filter(Boolean).map(v=>String(v).trim().toUpperCase());return x.isVacant===true||values.some(v=>v==='VACANT'||v==='KOSONG'||v.includes('RUMAH KOSONG'));}
-function categoryCell(x,key,value){return `<td class="category"><input type="checkbox" data-billing-id="${esc(x.billingId)}" data-category="${key}" ${x.selected&&x.selected[key]?'checked':''} ${Number(value||0)<=0?'disabled':''}><small>${money(value)}</small></td>`;}
-function renderRows(rows){janaRows=rows.map(x=>({...x,selected:x.selected?{...x.selected}:{maintenance:false,extraVehicle:false,parking:false,additional:false}}));const t=totals(rows);$('count').textContent=rows.length;$('charges').textContent=money(t.charge);$('paid').textContent=money(t.paid);$('balance').textContent=money(t.balance);$('rows').innerHTML=janaRows.length?janaRows.map(x=>`<tr class="${isVacantUnit(x)?'vacant-row':''}"><td class="unit-cell"><b>${esc(x.unit)}</b></td><td>${esc(x.residentName||'—')}</td><td>${Number(x.vehicleCount||0)}</td><td><span class="status-pill ${String(x.status).toLowerCase()}">${esc(x.status||'—')}</span></td><td class="num">${money(x.totalCharges)}</td>${categoryCell(x,'maintenance',x.maintenanceFee)}${categoryCell(x,'extraVehicle',x.extraVehicleFee)}${categoryCell(x,'parking',x.parkingFee)}${categoryCell(x,'additional',x.additionalPayment)}<td class="num selected-total">${money(selectedAmount(x))}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">Tiada rekod bil untuk bulan ini.</td></tr>';updateJanaSelection();}
-function updateJanaSelection(){const selected=janaRows.filter(x=>selectedAmount(x)>0);$('selectedUnits').textContent=selected.length;$('selectedAmount').textContent=money(selected.reduce((sum,x)=>sum+selectedAmount(x),0));$('pendingAmount').textContent=money(janaPending.filter(x=>['PENDING','FAILED'].includes(String(x.status).toUpperCase())).reduce((sum,x)=>sum+Number(x.amount||0),0));$('draftPaymentBtn').disabled=!selected.length;}
-function handlePaymentMarkChange(event){const target=event.target;if(!target.matches('input[data-category]'))return;const row=janaRows.find(x=>x.billingId===target.dataset.billingId);if(!row)return;row.selected[target.dataset.category]=target.checked;const tr=target.closest('tr');tr.querySelector('.selected-total').textContent=money(selectedAmount(row));updateJanaSelection();}
-function clearJanaSelection(){janaRows.forEach(x=>Object.keys(x.selected).forEach(k=>x.selected[k]=false));renderRows(janaRows);}
-async function submitDraftPayments(){
-  const selected=janaRows.filter(x=>selectedAmount(x)>0);
-  if(!selected.length)return;
-  const date=localDateValue();
-  const method='ONLINE TRANSFER';
-  const button=$('draftPaymentBtn');
-  button.disabled=true;
-  const originalText=button.textContent;
-  button.textContent='MENYIMPAN...';
-  let success=0;
-  try{
-    janaBatchReference='PPAI-'+Date.now();
-    for(const x of selected){
-      const referenceBase=janaBatchReference;
-      const reference=referenceBase+'-'+x.unit.replace(/[^A-Z0-9-]/gi,'');
-      const payload={
-        billingId:x.billingId,
-        billingMonth:$('month').value,
-        unit:x.unit,
-        amount:selectedAmount(x),
-        paymentDate:date,
-        paymentMethod:method,
-        referenceNumber:reference,
-        receivedBy:'',
-        notes:''
-      };
-      if(String(x.status).toUpperCase()==='DRAFT'){
-        await api('stageDraftResidentPayment',{data:JSON.stringify(payload)});
-      }else{
-        await api('recordResidentPayment',{data:JSON.stringify(payload)});
-      }
-      success++;
-    }
-    renderRows(janaRows);
-    await loadPendingPayments();
-    status('pageStatus',success+' bayaran berjaya disimpan. Bayaran DRAFT menunggu LOCK; bayaran LOCKED diagihkan FIFO.','success');
-  }catch(e){
-    status('pageStatus',success+' bayaran berjaya disimpan sebelum proses terhenti. '+e.message+' Semak tab Draft Pending Payments sebelum membuat tindakan lanjut.','error');
-    await loadPendingPayments();
-  }finally{
-    button.disabled=false;
-    button.textContent=originalText;
-    updateJanaSelection();
-  }
-}
-function inferPendingCategories(row, amount){
-  const keys=['maintenance','extraVehicle','parking','additional'];
-  const cents=Math.round(Number(amount||0)*100);
-  const matches=[];
-  for(let mask=1;mask<16;mask++){
-    let total=0;
-    const selected={maintenance:false,extraVehicle:false,parking:false,additional:false};
-    keys.forEach((key,index)=>{
-      if(mask&(1<<index)){
-        selected[key]=true;
-        total+=Math.round(Number(row[
-          key==='maintenance'?'maintenanceFee':
-          key==='extraVehicle'?'extraVehicleFee':
-          key==='parking'?'parkingFee':'additionalPayment'
-        ]||0)*100);
-      }
-    });
-    if(total===cents)matches.push(selected);
-  }
-  return matches.length===1?matches[0]:null;
-}
-function restorePendingCategoryTicks(){
-  const pending=janaPending.filter(p=>['PENDING','FAILED'].includes(String(p.status||'').toUpperCase()));
-  janaRows.forEach(row=>{
-    const rowPending=pending.filter(p=>String(p.billingId||'')===String(row.billingId||''));
-    if(!rowPending.length)return;
-    const inferred=rowPending.map(p=>inferPendingCategories(row,p.amount));
-    const valid=inferred.filter(Boolean);
-    if(valid.length){
-      row.selected={maintenance:false,extraVehicle:false,parking:false,additional:false};
-      valid.forEach(selection=>{
-        Object.keys(selection).forEach(key=>{
-          if(selection[key])row.selected[key]=true;
-        });
-      });
-    }
-  });
-}
-async function loadPendingPayments(){
-  try{
-    const r=await api('getDraftPendingPayments',{month:$('month').value});
-    janaPending=r.records||[];
-    restorePendingCategoryTicks();
-    renderRows(janaRows);
-  }catch(e){
-    janaPending=[];
-    updateJanaSelection();
-  }
-}
-async function checkSelectedMonthStatus(){const month=$('month').value;if(!month)return;$('billingState').textContent='Menyemak...';$('billingState').className='status-pill';try{const r=await api('getMonthlyBilling',{month,status:'ALL'});if($('month').value!==month)return;const rows=r.records||[];const locked=rows.some(x=>String(x.status).toUpperCase()==='LOCKED');const draft=rows.some(x=>String(x.status).toUpperCase()==='DRAFT');if(locked){$('billingState').textContent='Telah LOCKED';$('billingState').className='status-pill locked';}else if(draft){$('billingState').textContent='Telah Dijana';$('billingState').className='status-pill draft';}else{$('billingState').textContent='Belum Dijana';$('billingState').className='status-pill';}}catch(e){if($('month').value===month){$('billingState').textContent='Tidak dapat disemak';$('billingState').className='status-pill';}}}
-async function loadMonth(){const month=$('month').value;if(!month){status('pageStatus','Sila pilih bulan billing.','error');return;}try{status('pageStatus','Menyemak rekod bulan '+month+'...');$('checkMonth').disabled=true;const r=await api('getMonthlyBilling',{month,status:'ALL'});const rows=r.records||[];renderRows(rows);await loadPendingPayments();const locked=rows.filter(x=>String(x.status).toUpperCase()==='LOCKED').length;const draft=rows.filter(x=>String(x.status).toUpperCase()==='DRAFT').length;if(locked){$('billingState').textContent='LOCKED';$('billingState').className='status-pill locked';$('generateBtn').disabled=true;$('lockBtn').disabled=true;const failed=janaPending.filter(x=>String(x.status).toUpperCase()==='FAILED').length;status('pageStatus','Bil bulan ini telah LOCKED.'+(failed?' '+failed+' bayaran pending gagal diproses. Sila semak rekod Draft Pending Payments.':''),failed?'error':'success');}else if(draft){$('billingState').textContent='DRAFT';$('billingState').className='status-pill draft';$('generateBtn').disabled=true;$('lockBtn').disabled=false;status('pageStatus','Rekod DRAFT ditemui. Semak pecahan caj dan rekod bayaran sebelum LOCK.','success');}else{$('billingState').textContent='Belum Dijana';$('billingState').className='status-pill';$('generateBtn').disabled=false;$('lockBtn').disabled=true;status('pageStatus','Belum ada bil untuk bulan ini. Anda boleh jana bil.');}}catch(e){status('pageStatus',e.message,'error');}finally{$('checkMonth').disabled=false;}}
+function renderRows(rows){janaRows=rows||[];const t=totals(janaRows);$('count').textContent=janaRows.length;$('charges').textContent=money(t.charge);$('paid').textContent=money(t.paid);$('balance').textContent=money(t.balance);$('rows').innerHTML=janaRows.length?janaRows.map(x=>`<tr class="${isVacantUnit(x)?'vacant-row':''}"><td class="unit-cell"><b>${esc(x.unit)}</b></td><td>${esc(x.residentName||'—')}</td><td>${Number(x.vehicleCount||0)}</td><td><span class="status-pill ${String(x.status).toLowerCase()}">${esc(x.status||'—')}</span></td><td class="num">${money(x.totalCharges)}</td><td class="num">${money(x.maintenanceFee)}</td><td class="num">${money(x.extraVehicleFee)}</td><td class="num">${money(x.parkingFee)}</td><td class="num">${money(x.additionalPayment)}</td><td class="num">${money(x.adjustment)}</td></tr>`).join(''):'<tr><td colspan="10" class="empty">Tiada rekod bil untuk bulan ini.</td></tr>';}
+async function checkSelectedMonthStatus(){const month=$('month').value;if(!month)return;$('billingState').textContent='Menyemak...';$('billingState').className='status-pill';try{const r=await api('getMonthlyBilling',{month,status:'ALL'});if($('month').value!==month)return;const rows=r.records||[];const locked=rows.some(x=>String(x.status).toUpperCase()==='LOCKED');const draft=rows.some(x=>String(x.status).toUpperCase()==='DRAFT');$('billingState').textContent=locked?'Telah LOCKED':draft?'Telah Dijana':'Belum Dijana';$('billingState').className='status-pill '+(locked?'locked':draft?'draft':'');}catch(e){$('billingState').textContent='Tidak dapat disemak';}}
+async function loadMonth(){const month=$('month').value;if(!month){status('pageStatus','Sila pilih bulan billing.','error');return;}try{status('pageStatus','Menyemak rekod bulan '+month+'...');$('checkMonth').disabled=true;const r=await api('getMonthlyBilling',{month,status:'ALL'});const rows=r.records||[];renderRows(rows);const locked=rows.some(x=>String(x.status).toUpperCase()==='LOCKED');const draft=rows.some(x=>String(x.status).toUpperCase()==='DRAFT');if(locked){$('billingState').textContent='LOCKED';$('billingState').className='status-pill locked';$('generateBtn').disabled=true;$('lockBtn').disabled=true;status('pageStatus','Bil bulan ini telah LOCKED. Pembayaran boleh direkod melalui menu Rekod Pembayaran.','success');}else if(draft){$('billingState').textContent='DRAFT';$('billingState').className='status-pill draft';$('generateBtn').disabled=true;$('lockBtn').disabled=false;status('pageStatus','Rekod DRAFT ditemui. Semak pecahan caj sebelum LOCK.','success');}else{$('billingState').textContent='Belum Dijana';$('billingState').className='status-pill';$('generateBtn').disabled=false;$('lockBtn').disabled=true;status('pageStatus','Belum ada bil untuk bulan ini. Anda boleh jana bil.');}}catch(e){status('pageStatus',e.message,'error');}finally{$('checkMonth').disabled=false;}}
 async function generateBills(){const month=$('month').value;if(!month)return;if(!confirm('Jana bil untuk '+month+'? Sistem akan mencipta rekod DRAFT bagi semua unit ACTIVE termasuk unit VACANT.'))return;try{$('generateBtn').disabled=true;status('pageStatus','Sedang menjana bil DRAFT...');const r=await api('generateMonthlyBilling',{month});renderRows(r.records||[]);$('billingState').textContent='DRAFT';$('billingState').className='status-pill draft';$('lockBtn').disabled=!(r.totalUnits>0);status('pageStatus',`Berjaya menjana ${r.totalUnits||0} rekod DRAFT. Sila semak pecahan caj sebelum LOCK.`,'success');}catch(e){status('pageStatus',e.message,'error');await loadMonth();}finally{$('generateBtn').disabled=true;}}
-async function lockBills(){const month=$('month').value;if(!confirm('Pengesahan akhir: LOCK semua bil DRAFT bagi '+month+'? Semua bayaran yang direkod semasa DRAFT akan diproses sebagai transaksi sebenar dan diagihkan FIFO selepas LOCK.'))return;try{$('lockBtn').disabled=true;status('pageStatus','Sedang LOCK bil dan memproses bayaran menunggu...');const r=await api('lockMonthlyBilling',{month});$('billingState').textContent='LOCKED';$('billingState').className='status-pill locked';await loadMonth();status('pageStatus',`${r.lockedRecords||0} bil berjaya di-LOCK. Bayaran diproses: ${r.pendingPaymentsProcessed||0}; gagal: ${r.pendingPaymentsFailed||0}.`+(r.pendingPaymentErrors&&r.pendingPaymentErrors.length?' '+r.pendingPaymentErrors.join(' | '):''),r.pendingPaymentsFailed?'error':'success');}catch(e){status('pageStatus',e.message,'error');$('lockBtn').disabled=false;}}
+async function lockBills(){const month=$('month').value;if(!confirm('Sahkan LOCK semua bil DRAFT bagi '+month+'? Selepas LOCK, semua pembayaran direkod melalui menu Rekod Pembayaran dan diagihkan FIFO.'))return;try{$('lockBtn').disabled=true;status('pageStatus','Sedang LOCK bil...');const r=await api('lockMonthlyBilling',{month});$('billingState').textContent='LOCKED';$('billingState').className='status-pill locked';await loadMonth();status('pageStatus',`${r.lockedRecords||0} bil berjaya di-LOCK. Anda kini boleh merekod pembayaran.`,'success');}catch(e){status('pageStatus',e.message,'error');$('lockBtn').disabled=false;}}
 </script></main><footer class="footer"><strong>ALAM IDAMAN</strong><br>PPAI · Taman Tasik Puchong</footer>
 <script src="assets/maintenance.js"></script><script>document.getElementById('logout').addEventListener('click',logout);auth().then(ok=>{if(ok&&window.pageInit)pageInit();}).catch(e=>{const s=document.getElementById('pageStatus');if(s)status('pageStatus',e.message,'error');});</script></body></html>
