@@ -23,7 +23,7 @@
 </style>
 </head>
 <body>
-<header class="header"><div class="header-inner"><img class="logo" src="../assets/logo.png" onerror="this.src='../logo.png'" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN</h1><p>PENGURUSAN MAINTENANCE</p></div><div class="header-actions"><a class="header-btn" href="../dashboard.html">← DASHBOARD PPAI</a><button class="header-btn" id="logout" type="button">LOG KELUAR</button></div></div></header>
+<header class="header"><div class="header-inner"><img class="logo" src="../assets/logo.png" onerror="this.src='../logo.png'" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN 02</h1><p>PENGURUSAN MAINTENANCE</p></div><div class="header-actions"><a class="header-btn" href="../dashboard.html">← DASHBOARD PPAI</a><button class="header-btn" id="logout" type="button">LOG KELUAR</button></div></div></header>
 <section class="banner"><img src="../assets/banner.jpg" onerror="this.src='../banner.jpg'" alt=""><div class="banner-overlay"><div class="banner-content"><h2>Jana Bil Bulanan</h2><p>Jana, pantau perubahan dan LOCK bil maintenance mengikut bulan.</p></div></div></section>
 <main class="container">
 <nav class="nav"><a href="index.html">Dashboard</a><a class="active" href="jana-bil.html">Jana Bil</a><a href="pembayaran.html">Rekod Pembayaran</a><a href="bil.html">Senarai Bil</a><a href="penyata.html">Penyata Akaun</a><a href="kredit.html">Resident Credit</a><a href="laporan.html">Laporan PDF</a></nav>
@@ -126,9 +126,13 @@ async function generateBills(){
     $('generateBtn').disabled=true;$('lockBtn').disabled=!(Number(r.totalUnits||monthRecords.length)>0);
     janaStatus('pageStatus','Berjaya menjana '+Number(r.totalUnits||monthRecords.length)+' rekod DRAFT. Anda boleh pantau penanda Sudah Bayar dan semak pecahan sebelum LOCK.','success');
   }catch(e){
-    janaStatus('pageStatus','Gagal menjana bil: '+(e.message||e),'error');
-    // Semak semula keadaan server; jangan biarkan butang terkunci jika belum ada bil.
+    const errorMessage = e && e.message ? e.message : String(e || 'Ralat tidak diketahui.');
+    // Muat semula keadaan server, kemudian paparkan semula ralat asal.
+    // Sebelum ini loadMonth() menimpa mesej ralat dengan mesej "Belum ada bil".
     await loadMonth();
+    janaStatus('pageStatus','Gagal menjana bil: '+errorMessage,'error');
+    $('generateBtn').disabled = monthRecords.length > 0;
+    $('lockBtn').disabled = !monthRecords.some(x => String(x.status || '').toUpperCase() === 'DRAFT');
   }finally{$('checkMonth').disabled=false;}
 }
 async function lockBills(){
