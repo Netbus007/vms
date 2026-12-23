@@ -334,6 +334,8 @@
 
     .charge-cell { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
     .charge-cell input { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+    .charge-cell input:disabled { cursor: not-allowed; opacity: .45; }
+    .charge-cell.disabled { cursor: not-allowed; color: #9ca3af; }
     .charge-cell span { font-variant-numeric: tabular-nums; }
     .remark-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; color: #64748b; }
     .action-btn { border: 1px solid #dbe3ef; background: #fff; color: #1d4ed8; border-radius: 7px; padding: 7px 11px; font: inherit; font-weight: 700; cursor: pointer; }
@@ -741,10 +743,15 @@ function renderData(data) {
 }
 
 function chargeCell(row, category, amount) {
+  const isZero = Number(amount || 0) <= 0;
   const checked = row.paid && row.paid[category] ? 'checked' : '';
+  const disabled = isZero ? 'disabled' : '';
+  const labelClass = isZero ? 'charge-cell disabled' : 'charge-cell';
+  const title = isZero ? 'Tiada caj untuk kategori ini' : 'Tandakan jika sudah dibayar';
+
   return `<td>
-    <label class="charge-cell">
-      <input type="checkbox" data-row="${Number(row.rowNumber)}" data-category="${category}" ${checked}>
+    <label class="${labelClass}" title="${title}">
+      <input type="checkbox" data-row="${Number(row.rowNumber)}" data-category="${category}" ${checked} ${disabled}>
       <span>${money(amount)}</span>
     </label>
   </td>`;
