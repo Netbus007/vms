@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102d4d">
+    <title>Alam Idaman | Dashboard PPAI</title>
+
+    <style>
+        :root {
+            --navy: #102d4d;
+            --blue: #245a91;
+            --green: #187044;
+            --text: #1c2d40;
+            --muted: #65758a;
+            --background: #f3f6fa;
+            --border: #e1e8f0;
+            --sidebar-width: 270px;
+            --content-width: 1180px;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            color: var(--text);
+            background: var(--background);
+        }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px 28px;
+            color: #fff;
+            background: var(--navy);
+            box-shadow: 0 3px 14px rgba(16,45,77,.12);
+        }
+        .logo {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            padding: 4px;
+            border-radius: 10px;
+            background: #fff;
+            flex-shrink: 0;
+        }
+        .brand h1 {
+            margin: 0 0 4px;
+            font-size: 19px;
+            letter-spacing: .8px;
+        }
+        .brand p {
+            margin: 0;
+            color: #d6e4f2;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+        .topbar-spacer { flex: 1; }
+        .logout {
+            min-height: 42px;
+            padding: 10px 16px;
+            border: 1px solid rgba(255,255,255,.5);
+            border-radius: 9px;
+            color: #fff;
+            background: rgba(255,255,255,.1);
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .logout:hover { background: rgba(255,255,255,.2); }
+
+        .app-layout {
+            width: min(100% - 40px, var(--content-width));
+            margin: 28px auto 36px;
+            display: grid;
+            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .sidebar {
+            position: sticky;
+            top: 102px;
+            max-height: calc(100vh - 124px);
+            overflow-y: auto;
+            padding: 18px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 6px 22px rgba(16,45,77,.05);
+        }
+        .nav-heading {
+            margin: 7px 10px 9px;
+            color: #8794a4;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+            text-transform: uppercase;
+        }
+        .nav-link, .submenu-link, .submenu-toggle {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-height: 42px;
+            padding: 10px 11px;
+            border: 0;
+            border-radius: 8px;
+            color: #33465b;
+            background: transparent;
+            text-align: left;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .nav-link:hover, .submenu-link:hover, .submenu-toggle:hover {
+            color: var(--navy);
+            background: #f0f5fa;
+        }
+        .nav-icon {
+            width: 20px;
+            flex: 0 0 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+        .nav-group { margin: 2px 0; }
+        .submenu-toggle { font-weight: 700; }
+        .chevron {
+            margin-left: auto;
+            font-size: 11px;
+            transition: transform .18s ease;
+        }
+        .submenu-toggle[aria-expanded="true"] .chevron { transform: rotate(90deg); }
+        .submenu {
+            display: none;
+            margin: 2px 0 7px 31px;
+            padding-left: 9px;
+            border-left: 2px solid #e5edf5;
+        }
+        .submenu.open { display: block; }
+        .submenu-link {
+            min-height: 38px;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .main-content { min-width: 0; }
+        .page-heading {
+            margin: 0 0 20px;
+        }
+        .page-heading h2 {
+            margin: 0 0 7px;
+            color: var(--navy);
+            font-size: 25px;
+        }
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .welcome-banner {
+            margin-bottom: 20px;
+            padding: 24px 26px;
+            border-radius: 14px;
+            color: #fff;
+            background: linear-gradient(115deg, #102d4d, #245a91);
+            box-shadow: 0 8px 24px rgba(16,45,77,.12);
+        }
+        .welcome-banner h3 {
+            margin: 0 0 8px;
+            font-size: 21px;
+        }
+        .welcome-banner p {
+            margin: 0;
+            color: #e2edf7;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+        .profile {
+            padding: 21px 24px;
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--green);
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 6px 20px rgba(16,45,77,.04);
+        }
+        .profile h3 {
+            margin: 0 0 8px;
+            color: var(--navy);
+            font-size: 18px;
+        }
+        .profile p {
+            margin: 5px 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .status {
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 8px;
+            color: #187044;
+            background: #e2f5e9;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        .footer {
+            padding: 22px 18px;
+            color: #d5e2ef;
+            background: var(--navy);
+            text-align: center;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        .footer strong { color: #fff; }
+
+        @media (max-width: 900px) {
+            .app-layout {
+                grid-template-columns: 230px minmax(0,1fr);
+                gap: 16px;
+            }
+            :root { --sidebar-width: 230px; }
+        }
+        @media (max-width: 700px) {
+            .topbar { padding: 11px 16px; }
+            .logo { width: 46px; height: 46px; }
+            .brand h1 { font-size: 16px; }
+            .brand p { font-size: 10px; }
+            .logout { padding: 9px 11px; font-size: 11px; }
+            .app-layout {
+                width: calc(100% - 28px);
+                margin: 16px auto 26px;
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+            .sidebar {
+                position: static;
+                width: 100%;
+                max-height: none;
+                padding: 12px;
+            }
+            .main-content { width: 100%; }
+            .page-heading h2 { font-size: 22px; }
+            .welcome-banner { padding: 20px; }
+        }
+        @media (max-width: 420px) {
+            .topbar { flex-wrap: wrap; }
+            .topbar-spacer { display: none; }
+            .logout { margin-left: auto; }
+        }
+    </style>
+<style id="ppai-unified-shell">
+:root{--ppai-side:#111827;--ppai-blue:#2f67df;--ppai-bg:#f4f6fa;--ppai-ink:#172033;--ppai-muted:#718096;--ppai-line:#e7ebf2}
+body{background:var(--ppai-bg)!important;color:var(--ppai-ink)!important;padding-top:0!important}
+.ppai-sidebar{position:fixed;z-index:1000;inset:0 auto 0 0;width:226px;background:var(--ppai-side);color:#fff;padding:19px 15px;overflow-y:auto}
+.ppai-brand{display:flex;align-items:center;gap:11px;padding:0 8px 29px}.ppai-logo{width:37px;height:37px;border-radius:10px;background:var(--ppai-blue);display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff}.ppai-brand-name{font-size:15px;font-weight:800;letter-spacing:.2px}.ppai-brand-sub{font-size:9px;color:#9ca3af;margin-top:4px}
+.ppai-group{margin-top:9px}.ppai-group-title{padding:11px 10px 8px;color:#788397;font-size:9px;font-weight:800;letter-spacing:1px}.ppai-link{display:flex;align-items:center;gap:11px;padding:11px 10px;margin:3px 0;border-radius:8px;color:#cbd5e1;text-decoration:none;font:500 12px Arial,sans-serif}.ppai-link:hover{background:#1e293b;color:white}.ppai-link.active{background:#263f70;color:white}.ppai-ico{width:17px;text-align:center;font-size:14px}
+.ppai-main{margin-left:226px;min-height:100vh;padding-top:60px}.ppai-topbar{height:60px;position:fixed;z-index:999;top:0;left:226px;right:0;background:#fff;border-bottom:1px solid var(--ppai-line);display:flex;align-items:center;justify-content:space-between;padding:0 27px;font:700 12px Arial,sans-serif;color:var(--ppai-ink)}.ppai-topright{font-size:10px;color:var(--ppai-muted);font-weight:400}
+/* Remove old portal masthead/banner so every module uses the same shell */
+body>header,body>section.banner,body>header.header,body>header:not(.ppai-topbar){display:none!important}
+body>.container,body>main.container,body>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+body>.app{display:block!important;min-height:100vh!important;padding-top:0!important}body>.app>.sidebar{display:none!important}body>.app>.main{margin:0!important;padding-top:0!important}body>.app>.main>.topbar{display:none!important}body>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+body>.container>.section-heading,body>.container>.heading{margin-top:0!important}
+@media(max-width:800px){.ppai-sidebar{width:68px;padding:14px 8px}.ppai-brand{padding:0 6px 18px}.ppai-brand-name,.ppai-brand-sub,.ppai-group-title,.ppai-link span:last-child{display:none}.ppai-logo{width:42px;height:42px}.ppai-link{justify-content:center;padding:12px 4px}.ppai-ico{font-size:17px}.ppai-main{margin-left:68px}.ppai-topbar{left:68px;padding:0 14px}.ppai-topright{display:none}body>.container,body>main.container,body>main,body>.app>.main>.content{padding:20px 14px!important}}
+</style>
+<style id="ppai-shell-layout-fix">
+.ppai-main>.container,.ppai-main>main.container,.ppai-main>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+.ppai-main>.app{display:block!important;min-height:100vh!important}.ppai-main>.app>.sidebar{display:none!important}.ppai-main>.app>.main{margin:0!important;padding:0!important}.ppai-main>.app>.main>.topbar{display:none!important}.ppai-main>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+@media(max-width:800px){.ppai-main>.container,.ppai-main>main.container,.ppai-main>main,.ppai-main>.app>.main>.content{padding:20px 14px!important}}
+</style>
+</head>
+
+<body>
+<aside class="ppai-sidebar"><div class="ppai-brand"><div class="ppai-logo">P</div><div><div class="ppai-brand-name">PPAI BILLING</div><div class="ppai-brand-sub">Alam Idaman Management</div></div></div><div class="ppai-group"><div class="ppai-group-title">UTAMA</div><a class="ppai-link" href="dashboard.html"><span class="ppai-ico">▦</span><span>Dashboard</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENGURUSAN</div><a class="ppai-link" href="carian-no-plate.html"><span class="ppai-ico">⌕</span><span>Carian No Plate</span></a><a class="ppai-link" href="penduduk.html"><span class="ppai-ico">♟</span><span>Pengurusan Penduduk</span></a><a class="ppai-link" href="kenderaan.html"><span class="ppai-ico">▣</span><span>Pengurusan Kenderaan</span></a><a class="ppai-link" href="pengurusan-perubahan.html"><span class="ppai-ico">↻</span><span>Pengurusan Perubahan</span></a><a class="ppai-link" href="senarai-pelawat.html"><span class="ppai-ico">▧</span><span>Senarai Pelawat</span></a><a class="ppai-link" href="email-log.html"><span class="ppai-ico">✉</span><span>Email Log</span></a><a class="ppai-link" href="guard-report.html"><span class="ppai-ico">⬟</span><span>Guard Report</span></a></div><div class="ppai-group"><div class="ppai-group-title">MAINTENANCE</div><a class="ppai-link" href="monthly-bill.html"><span class="ppai-ico">▤</span><span>Monthly Billing</span></a><a class="ppai-link" href="payment-records.html"><span class="ppai-ico">↗</span><span>Payment Records</span></a><a class="ppai-link" href="penyata-akaun.html"><span class="ppai-ico">▧</span><span>Penyata Akaun</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENTADBIRAN</div><a class="ppai-link" href="resit.html"><span class="ppai-ico">▤</span><span>Pengurusan Resit</span></a><a class="ppai-link" href="settings.html"><span class="ppai-ico">⚙</span><span>System Settings</span></a></div></aside><div class="ppai-topbar"><span>Dashboard Menu Baharu</span><span class="ppai-topright">Alam Idaman Taman Tasik Puchong</span></div><div class="ppai-main">
+
+    <header class="topbar">
+        <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
+        <div class="brand">
+            <h1>ALAM IDAMAN</h1>
+            <p>PORTAL PENDAFTARAN PELAWAT</p>
+        </div>
+        <div class="topbar-spacer"></div>
+        <button class="logout" id="logout" type="button">
+            🔐 LOG KELUAR →
+        </button>
+    </header>
+
+    <div class="app-layout">
+        <aside class="sidebar" aria-label="Menu utama">
+            <div class="nav-heading">Utama</div>
+            <a class="nav-link" href="dashboard.html">
+                <span class="nav-icon">▦</span><span>Dashboard</span>
+            </a>
+
+            <div class="nav-heading">Pengurusan</div>
+            <a class="nav-link" href="carian-no-plate.html">
+                <span class="nav-icon">🔎</span><span>Carian No Plate</span>
+            </a>
+            <a class="nav-link" href="penduduk.html">
+                <span class="nav-icon">👥</span><span>Pengurusan Penduduk</span>
+            </a>
+            <a class="nav-link" href="kenderaan.html">
+                <span class="nav-icon">🚘</span><span>Pengurusan Kenderaan</span>
+            </a>
+            <a class="nav-link" href="pengurusan-perubahan.html">
+                <span class="nav-icon">🔄</span><span>Pengurusan Perubahan</span>
+            </a>
+            <a class="nav-link" href="senarai-pelawat.html">
+                <span class="nav-icon">🛂</span><span>Senarai Pelawat</span>
+            </a>
+            <a class="nav-link" href="email-log.html">
+                <span class="nav-icon">📧</span><span>Email Log</span>
+            </a>
+            <a class="nav-link" href="guard-report.html">
+                <span class="nav-icon">🛡️</span><span>Guard Report</span>
+            </a>
+
+            <div class="nav-group">
+                <button class="submenu-toggle" type="button"
+                        aria-expanded="true" aria-controls="maintenance-submenu"
+                        id="maintenance-toggle">
+                    <span class="nav-icon">💰</span>
+                    <span>Maintenance</span>
+                    <span class="chevron">▶</span>
+                </button>
+                <div class="submenu open" id="maintenance-submenu">
+                    <a class="submenu-link" href="monthly-bill.html">▤ Monthly Billing</a>
+                    <a class="submenu-link" href="payment-records.html">↗ Payment Records</a>
+                    <a class="submenu-link" href="penyata-akaun.html">▧ Penyata Akaun</a>
+                </div>
+            </div>
+
+            <div class="nav-heading">Pentadbiran</div>
+            <a class="nav-link" href="resit.html">
+                <span class="nav-icon">🧾</span><span>Pengurusan Resit</span>
+            </a>
+            <a class="nav-link" href="settings.html">
+                <span class="nav-icon">⚙️</span><span>System Settings</span>
+            </a>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-heading">
+                <h2>Dashboard Pengurusan</h2>
+                <p>Selamat datang ke sistem pengurusan PPAI.</p>
+            </div>
+
+            <section class="welcome-banner">
+                <h3>Dashboard PPAI</h3>
+                <p>
+                    Portal pengurusan penduduk, kenderaan dan pengguna
+                    bagi komuniti Alam Idaman.
+                </p>
+            </section>
+
+            <section class="profile">
+                <h3 id="welcome">Memeriksa sesi login...</h3>
+                <p id="details">Sila tunggu sebentar.</p>
+                <div class="status" id="status">Menyemak sesi login...</div>
+            </section>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <strong>ALAM IDAMAN</strong><br>
+        Visitor Management System (VMS)<br>
+        Sila pastikan semua maklumat pendaftaran adalah tepat.
+    </footer>
+
+    <script>
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+        const LOGIN_URL = 'https://alamidaman.github.io/vms/admin/';
+        const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
+
+        function jsonp(params) {
+            return new Promise((resolve, reject) => {
+                const callback = 'ppaiCb_' + Date.now() + '_' +
+                    Math.floor(Math.random() * 100000);
+
+                const script = document.createElement('script');
+                const query = new URLSearchParams({
+                    ...params,
+                    callback: callback
+                });
+
+                let finished = false;
+
+                const timer = setTimeout(
+                    () => finish(new Error('Sambungan tamat masa.')),
+                    10000
+                );
+
+                function finish(error, data) {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(timer);
+                    delete window[callback];
+                    script.remove();
+
+                    if (error) reject(error);
+                    else resolve(data);
+                }
+
+                window[callback] = data => finish(null, data);
+                script.onerror = () =>
+                    finish(new Error('Backend tidak dapat dihubungi.'));
+
+                script.src = GAS_URL + '?action=api&' + query.toString();
+                document.body.appendChild(script);
+            });
+        }
+
+        function redirectToLogin() {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.replace(LOGIN_URL);
+        }
+
+        async function initDashboard() {
+            const url = new URL(window.location.href);
+            const incomingToken = url.searchParams.get('token');
+
+            if (incomingToken) {
+                sessionStorage.setItem(TOKEN_KEY, incomingToken);
+                url.searchParams.delete('token');
+
+                history.replaceState(
+                    {},
+                    document.title,
+                    url.pathname + url.search + url.hash
+                );
+            }
+
+            const token = sessionStorage.getItem(TOKEN_KEY);
+
+            // Tiada token: terus kembali ke login
+            if (!token) {
+                redirectToLogin();
+                return;
+            }
+
+            try {
+                const result = await jsonp({
+                    task: 'me',
+                    token: token
+                });
+
+                // Token tamat atau tidak sah: kembali ke login
+                if (!result.success || !result.user) {
+                    redirectToLogin();
+                    return;
+                }
+
+                document.getElementById('welcome').textContent =
+                    'Selamat datang, ' +
+                    (result.user.name || result.user.username);
+
+                document.getElementById('details').textContent =
+                    'Username: ' + result.user.username +
+                    ' | Peranan: ' + result.user.role;
+
+                const status = document.getElementById('status');
+                status.textContent =
+                    'Login berjaya. Sesi tamat selepas 30 minit.';
+                status.style.background = '#e2f5e9';
+                status.style.color = '#187044';
+
+            } catch (error) {
+                document.getElementById('welcome').textContent =
+                    'Sesi tidak dapat disahkan';
+
+                document.getElementById('details').textContent = '';
+
+                const status = document.getElementById('status');
+                status.textContent =
+                    'Sistem login tidak dapat dihubungi. Sila cuba semula.';
+                status.style.background = '#fff8e6';
+                status.style.color = '#765000';
+            }
+        }
+
+        document.getElementById('logout').addEventListener(
+            'click',
+            async function () {
+                const token = sessionStorage.getItem(TOKEN_KEY);
+
+                sessionStorage.removeItem(TOKEN_KEY);
+
+                if (token) {
+                    try {
+                        await jsonp({
+                            task: 'logout',
+                            token: token
+                        });
+                    } catch (error) {
+                        // Token setempat sudah dipadam walaupun backend gagal.
+                    }
+                }
+
+                window.location.replace(LOGIN_URL);
+            }
+        );
+
+        const maintenanceToggle = document.getElementById('maintenance-toggle');
+        const maintenanceSubmenu = document.getElementById('maintenance-submenu');
+
+        maintenanceToggle.addEventListener('click', function () {
+            const expanded = maintenanceToggle.getAttribute('aria-expanded') === 'true';
+            maintenanceToggle.setAttribute('aria-expanded', String(!expanded));
+            maintenanceSubmenu.classList.toggle('open', !expanded);
+        });
+
+        initDashboard();
+    </script>
+
+</div>
+</body>
+</html>

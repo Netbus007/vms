@@ -15,339 +15,536 @@
             --muted: #65758a;
             --background: #f3f6fa;
             --border: #e1e8f0;
-            --sidebar-width: 270px;
-            --content-width: 1180px;
         }
 
         * { box-sizing: border-box; }
+
         body {
             margin: 0;
             font-family: Arial, Helvetica, sans-serif;
             color: var(--text);
             background: var(--background);
         }
-        a { color: inherit; text-decoration: none; }
-        button { font: inherit; }
 
-        .topbar {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            min-height: 78px;
+        a { text-decoration: none; }
+
+        /* HEADER — SAMA SEPERTI INDEX */
+        .header {
+            background: var(--navy);
+            color: white;
+        }
+
+        .header-inner {
+            max-width: 1120px;
+            margin: auto;
+            padding: 18px 24px;
             display: flex;
             align-items: center;
             gap: 16px;
-            padding: 12px 28px;
-            color: #fff;
-            background: var(--navy);
-            box-shadow: 0 3px 14px rgba(16,45,77,.12);
         }
+
         .logo {
-            width: 52px;
-            height: 52px;
+            width: 66px;
+            height: 66px;
             object-fit: contain;
-            padding: 4px;
-            border-radius: 10px;
-            background: #fff;
+            background: white;
+            padding: 5px;
+            border-radius: 12px;
             flex-shrink: 0;
         }
+
         .brand h1 {
-            margin: 0 0 4px;
-            font-size: 19px;
-            letter-spacing: .8px;
+            font-size: 23px;
+            margin: 0 0 5px;
+            letter-spacing: 1px;
         }
+
         .brand p {
             margin: 0;
             color: #d6e4f2;
-            font-size: 11px;
+            font-size: 13px;
             letter-spacing: .5px;
         }
-        .topbar-spacer { flex: 1; }
-        .logout {
-            min-height: 42px;
-            padding: 10px 16px;
-            border: 1px solid rgba(255,255,255,.5);
-            border-radius: 9px;
-            color: #fff;
-            background: rgba(255,255,255,.1);
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-        .logout:hover { background: rgba(255,255,255,.2); }
 
-        .app-layout {
-            width: min(100% - 40px, var(--content-width));
-            margin: 28px auto 36px;
-            display: grid;
-            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
+        .login-link {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 11px 18px;
+            border: 1px solid rgba(255,255,255,.55);
+            border-radius: 10px;
+            color: white;
+            background: rgba(255,255,255,.10);
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s;
         }
-        .sidebar {
-            position: sticky;
-            top: 102px;
-            max-height: calc(100vh - 124px);
-            overflow-y: auto;
-            padding: 18px 14px;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            background: #fff;
-            box-shadow: 0 6px 22px rgba(16,45,77,.05);
+
+        .login-link:hover {
+            background: rgba(255,255,255,.20);
         }
-        .nav-heading {
-            margin: 7px 10px 9px;
-            color: #8794a4;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.1px;
-            text-transform: uppercase;
+
+        /* BANNER — SAMA SEPERTI INDEX */
+        .banner {
+            position: relative;
+            height: 320px;
+            overflow: hidden;
+            background: #183c60;
         }
-        .nav-link, .submenu-link, .submenu-toggle {
+
+        .banner img {
             width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            inset: 0;
             display: flex;
             align-items: center;
-            gap: 11px;
-            min-height: 42px;
-            padding: 10px 11px;
-            border: 0;
-            border-radius: 8px;
-            color: #33465b;
-            background: transparent;
-            text-align: left;
-            font-size: 13px;
-            cursor: pointer;
-        }
-        .nav-link:hover, .submenu-link:hover, .submenu-toggle:hover {
-            color: var(--navy);
-            background: #f0f5fa;
-        }
-        .nav-icon {
-            width: 20px;
-            flex: 0 0 20px;
+            justify-content: center;
             text-align: center;
+            padding: 24px;
+            background: linear-gradient(
+                90deg,
+                rgba(8,29,52,.76),
+                rgba(8,29,52,.22)
+            );
+        }
+
+        .banner-content {
+            color: white;
+            max-width: 760px;
+        }
+
+        .banner-content h2 {
+            font-size: clamp(28px,4vw,43px);
+            margin: 0 0 14px;
+            line-height: 1.2;
+        }
+
+        .banner-content p {
             font-size: 16px;
+            line-height: 1.7;
+            margin: 0;
+            color: #f0f5fb;
         }
-        .nav-group { margin: 2px 0; }
-        .submenu-toggle { font-weight: 700; }
-        .chevron {
-            margin-left: auto;
-            font-size: 11px;
-            transition: transform .18s ease;
+
+        /* MAIN */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 42px 24px 36px;
         }
-        .submenu-toggle[aria-expanded="true"] .chevron { transform: rotate(90deg); }
-        .submenu {
-            display: none;
-            margin: 2px 0 7px 31px;
-            padding-left: 9px;
-            border-left: 2px solid #e5edf5;
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 28px;
         }
-        .submenu.open { display: block; }
-        .submenu-link {
-            min-height: 38px;
-            padding: 8px 10px;
-            font-size: 12px;
-        }
-        .main-content { min-width: 0; }
-        .page-heading {
-            margin: 0 0 20px;
-        }
-        .page-heading h2 {
-            margin: 0 0 7px;
+
+        .section-heading h2 {
+            margin: 0 0 10px;
+            font-size: 27px;
             color: var(--navy);
-            font-size: 25px;
         }
-        .page-heading p {
+
+        .section-heading p {
             margin: 0;
             color: var(--muted);
-            font-size: 14px;
             line-height: 1.6;
         }
-        .welcome-banner {
+
+        /* DASHBOARD CARDS */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3,minmax(0,1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 26px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 26px rgba(16,45,77,.06);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 32px rgba(16,45,77,.11);
+        }
+
+        .card-icon {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
             margin-bottom: 20px;
-            padding: 24px 26px;
-            border-radius: 14px;
-            color: #fff;
-            background: linear-gradient(115deg, #102d4d, #245a91);
-            box-shadow: 0 8px 24px rgba(16,45,77,.12);
+            font-size: 29px;
         }
-        .welcome-banner h3 {
-            margin: 0 0 8px;
-            font-size: 21px;
+
+        .residents .card-icon { background: #e7efff; }
+        .vehicles .card-icon { background: #e2f5e9; }
+        .users .card-icon { background: #fff0dc; }
+        .changes .card-icon { background: #f3e8ff; }
+        .visitors .card-icon { background: #e8e9ff; }
+        .email-log .card-icon { background: #ffe8e8; }
+        .guard-report .card-icon { background: #e5f3ff; }
+        .settings .card-icon { background: #e8eef7; }
+        .receipts .card-icon { background: #fff1df; }
+        .maintenance .card-icon { background: #fff0dc; }
+        
+        .card h3 {
+            font-size: 20px;
+            margin: 0 0 12px;
+            color: var(--navy);
         }
-        .welcome-banner p {
-            margin: 0;
-            color: #e2edf7;
+
+        .card p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+            margin: 0 0 20px;
+            flex: 1;
+        }
+
+        .button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 46px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: white;
             font-size: 13px;
-            line-height: 1.65;
+            font-weight: bold;
+            text-align: center;
+            background: var(--blue);
         }
+
+        .button.green { background: var(--green); }
+
+        .button.disabled {
+            background: #98a6b5;
+            cursor: not-allowed;
+        }
+
+        /* USER INFORMATION */
         .profile {
-            padding: 21px 24px;
+            margin-bottom: 28px;
+            padding: 22px 25px;
             border: 1px solid var(--border);
             border-left: 5px solid var(--green);
-            border-radius: 12px;
-            background: #fff;
-            box-shadow: 0 6px 20px rgba(16,45,77,.04);
+            border-radius: 13px;
+            background: white;
+            box-shadow: 0 8px 26px rgba(16,45,77,.04);
         }
+
         .profile h3 {
             margin: 0 0 8px;
             color: var(--navy);
-            font-size: 18px;
+            font-size: 19px;
         }
+
         .profile p {
             margin: 5px 0;
-            color: var(--muted);
-            font-size: 13px;
+            font-size: 14px;
             line-height: 1.7;
+            color: var(--muted);
         }
+
         .status {
             margin-top: 12px;
-            padding: 11px 14px;
-            border-radius: 8px;
-            color: #187044;
+            padding: 12px 15px;
+            border-radius: 9px;
             background: #e2f5e9;
-            font-size: 13px;
+            color: #187044;
+            font-size: 14px;
             line-height: 1.6;
         }
+
+        /* FOOTER — SAMA SEPERTI INDEX */
         .footer {
-            padding: 22px 18px;
-            color: #d5e2ef;
             background: var(--navy);
+            color: #d5e2ef;
             text-align: center;
+            padding: 23px 18px;
             font-size: 12px;
             line-height: 1.8;
         }
-        .footer strong { color: #fff; }
 
-        @media (max-width: 900px) {
-            .app-layout {
-                grid-template-columns: 230px minmax(0,1fr);
-                gap: 16px;
+        .footer strong { color: white; }
+
+        /* MOBILE */
+        @media (max-width: 800px) {
+            .cards {
+                grid-template-columns: repeat(2,minmax(0,1fr));
             }
-            :root { --sidebar-width: 230px; }
         }
-        @media (max-width: 700px) {
-            .topbar { padding: 11px 16px; }
-            .logo { width: 46px; height: 46px; }
-            .brand h1 { font-size: 16px; }
-            .brand p { font-size: 10px; }
-            .logout { padding: 9px 11px; font-size: 11px; }
-            .app-layout {
-                width: calc(100% - 28px);
-                margin: 16px auto 26px;
-                display: flex;
-                flex-direction: column;
-                gap: 15px;
+
+        @media (max-width: 650px) {
+            .header-inner {
+                padding: 15px 18px;
+                gap: 12px;
+                flex-wrap: wrap;
             }
-            .sidebar {
-                position: static;
+
+            .logo {
+                width: 54px;
+                height: 54px;
+            }
+
+            .brand h1 { font-size: 19px; }
+
+            .brand p {
+                font-size: 11px;
+                line-height: 1.5;
+            }
+
+            .login-link {
                 width: 100%;
-                max-height: none;
-                padding: 12px;
+                margin-left: 0;
             }
-            .main-content { width: 100%; }
-            .page-heading h2 { font-size: 22px; }
-            .welcome-banner { padding: 20px; }
-        }
-        @media (max-width: 420px) {
-            .topbar { flex-wrap: wrap; }
-            .topbar-spacer { display: none; }
-            .logout { margin-left: auto; }
+
+            .banner { height: 245px; }
+
+            .banner-content h2 { font-size: 29px; }
+
+            .banner-content p { font-size: 14px; }
+
+            .container { padding: 32px 16px; }
+
+            .section-heading h2 { font-size: 23px; }
+
+            .cards {
+                grid-template-columns: 1fr;
+                gap: 17px;
+            }
+
+            .card { padding: 23px; }
         }
     </style>
-<script src="auth.js"></script>
+<style id="ppai-unified-shell">
+:root{--ppai-side:#111827;--ppai-blue:#2f67df;--ppai-bg:#f4f6fa;--ppai-ink:#172033;--ppai-muted:#718096;--ppai-line:#e7ebf2}
+body{background:var(--ppai-bg)!important;color:var(--ppai-ink)!important;padding-top:0!important}
+.ppai-sidebar{position:fixed;z-index:1000;inset:0 auto 0 0;width:226px;background:var(--ppai-side);color:#fff;padding:19px 15px;overflow-y:auto}
+.ppai-brand{display:flex;align-items:center;gap:11px;padding:0 8px 29px}.ppai-logo{width:37px;height:37px;border-radius:10px;background:var(--ppai-blue);display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff}.ppai-brand-name{font-size:15px;font-weight:800;letter-spacing:.2px}.ppai-brand-sub{font-size:9px;color:#9ca3af;margin-top:4px}
+.ppai-group{margin-top:9px}.ppai-group-title{padding:11px 10px 8px;color:#788397;font-size:9px;font-weight:800;letter-spacing:1px}.ppai-link{display:flex;align-items:center;gap:11px;padding:11px 10px;margin:3px 0;border-radius:8px;color:#cbd5e1;text-decoration:none;font:500 12px Arial,sans-serif}.ppai-link:hover{background:#1e293b;color:white}.ppai-link.active{background:#263f70;color:white}.ppai-ico{width:17px;text-align:center;font-size:14px}
+.ppai-main{margin-left:226px;min-height:100vh;padding-top:60px}.ppai-topbar{height:60px;position:fixed;z-index:999;top:0;left:226px;right:0;background:#fff;border-bottom:1px solid var(--ppai-line);display:flex;align-items:center;justify-content:space-between;padding:0 27px;font:700 12px Arial,sans-serif;color:var(--ppai-ink)}.ppai-topright{font-size:10px;color:var(--ppai-muted);font-weight:400}
+/* Remove old portal masthead/banner so every module uses the same shell */
+body>header,body>section.banner,body>header.header,body>header:not(.ppai-topbar){display:none!important}
+body>.container,body>main.container,body>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+body>.app{display:block!important;min-height:100vh!important;padding-top:0!important}body>.app>.sidebar{display:none!important}body>.app>.main{margin:0!important;padding-top:0!important}body>.app>.main>.topbar{display:none!important}body>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+body>.container>.section-heading,body>.container>.heading{margin-top:0!important}
+@media(max-width:800px){.ppai-sidebar{width:68px;padding:14px 8px}.ppai-brand{padding:0 6px 18px}.ppai-brand-name,.ppai-brand-sub,.ppai-group-title,.ppai-link span:last-child{display:none}.ppai-logo{width:42px;height:42px}.ppai-link{justify-content:center;padding:12px 4px}.ppai-ico{font-size:17px}.ppai-main{margin-left:68px}.ppai-topbar{left:68px;padding:0 14px}.ppai-topright{display:none}body>.container,body>main.container,body>main,body>.app>.main>.content{padding:20px 14px!important}}
+</style>
+<style id="ppai-shell-layout-fix">
+.ppai-main>.container,.ppai-main>main.container,.ppai-main>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+.ppai-main>.app{display:block!important;min-height:100vh!important}.ppai-main>.app>.sidebar{display:none!important}.ppai-main>.app>.main{margin:0!important;padding:0!important}.ppai-main>.app>.main>.topbar{display:none!important}.ppai-main>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+@media(max-width:800px){.ppai-main>.container,.ppai-main>main.container,.ppai-main>main,.ppai-main>.app>.main>.content{padding:20px 14px!important}}
+</style>
 </head>
 
 <body>
+<aside class="ppai-sidebar"><div class="ppai-brand"><div class="ppai-logo">P</div><div><div class="ppai-brand-name">PPAI BILLING</div><div class="ppai-brand-sub">Alam Idaman Management</div></div></div><div class="ppai-group"><div class="ppai-group-title">UTAMA</div><a class="ppai-link active" href="dashboard.html"><span class="ppai-ico">▦</span><span>Dashboard</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENGURUSAN</div><a class="ppai-link" href="carian-no-plate.html"><span class="ppai-ico">⌕</span><span>Carian No Plate</span></a><a class="ppai-link" href="penduduk.html"><span class="ppai-ico">♟</span><span>Pengurusan Penduduk</span></a><a class="ppai-link" href="kenderaan.html"><span class="ppai-ico">▣</span><span>Pengurusan Kenderaan</span></a><a class="ppai-link" href="pengurusan-perubahan.html"><span class="ppai-ico">↻</span><span>Pengurusan Perubahan</span></a><a class="ppai-link" href="senarai-pelawat.html"><span class="ppai-ico">▧</span><span>Senarai Pelawat</span></a><a class="ppai-link" href="email-log.html"><span class="ppai-ico">✉</span><span>Email Log</span></a><a class="ppai-link" href="guard-report.html"><span class="ppai-ico">⬟</span><span>Guard Report</span></a></div><div class="ppai-group"><div class="ppai-group-title">MAINTENANCE</div><a class="ppai-link" href="monthly-bill.html"><span class="ppai-ico">▤</span><span>Monthly Billing</span></a><a class="ppai-link" href="payment-records.html"><span class="ppai-ico">↗</span><span>Payment Records</span></a><a class="ppai-link" href="penyata-akaun.html"><span class="ppai-ico">▧</span><span>Penyata Akaun</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENTADBIRAN</div><a class="ppai-link" href="resit.html"><span class="ppai-ico">▤</span><span>Pengurusan Resit</span></a><a class="ppai-link" href="settings.html"><span class="ppai-ico">⚙</span><span>System Settings</span></a></div></aside><div class="ppai-topbar"><span>Dashboard</span><span class="ppai-topright">Alam Idaman Taman Tasik Puchong</span></div><div class="ppai-main">
 
-    <header class="topbar">
-        <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
-        <div class="brand">
-            <h1>ALAM IDAMAN</h1>
-            <p>PORTAL PENDAFTARAN PELAWAT</p>
+    <!-- HEADER SAMA SEPERTI INDEX -->
+    <header class="header">
+        <div class="header-inner">
+            <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
+
+            <div class="brand">
+                <h1>ALAM IDAMAN</h1>
+                <p>PORTAL PENDAFTARAN PELAWAT</p>
+            </div>
+
+            <button class="login-link" id="logout" type="button">
+                🔐 LOG KELUAR <span aria-hidden="true">→</span>
+            </button>
         </div>
-        <div class="topbar-spacer"></div>
-        <button class="logout" id="logout" type="button">
-            🔐 LOG KELUAR →
-        </button>
     </header>
 
-    <div class="app-layout">
-        <aside class="sidebar" aria-label="Menu utama">
-            <div class="nav-heading">Utama</div>
-            <a class="nav-link" href="dashboard.html">
-                <span class="nav-icon">▦</span><span>Dashboard</span>
-            </a>
+    <!-- BANNER SAMA SEPERTI INDEX -->
+    <section class="banner">
+        <img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman">
 
-            <div class="nav-heading">Pengurusan</div>
-            <a class="nav-link" href="carian-no-plate.html">
-                <span class="nav-icon">🔎</span><span>Carian No Plate</span>
-            </a>
-            <a class="nav-link" href="penduduk.html">
-                <span class="nav-icon">👥</span><span>Pengurusan Penduduk</span>
-            </a>
-            <a class="nav-link" href="kenderaan.html">
-                <span class="nav-icon">🚘</span><span>Pengurusan Kenderaan</span>
-            </a>
-            <a class="nav-link" href="pengurusan-perubahan.html">
-                <span class="nav-icon">🔄</span><span>Pengurusan Perubahan</span>
-            </a>
-            <a class="nav-link" href="senarai-pelawat.html">
-                <span class="nav-icon">🛂</span><span>Senarai Pelawat</span>
-            </a>
-            <a class="nav-link" href="email-log.html">
-                <span class="nav-icon">📧</span><span>Email Log</span>
-            </a>
-            <a class="nav-link" href="guard-report.html">
-                <span class="nav-icon">🛡️</span><span>Guard Report</span>
-            </a>
-
-            <div class="nav-group">
-                <button class="submenu-toggle" type="button"
-                        aria-expanded="true" aria-controls="maintenance-submenu"
-                        id="maintenance-toggle">
-                    <span class="nav-icon">💰</span>
-                    <span>Maintenance</span>
-                    <span class="chevron">▶</span>
-                </button>
-                <div class="submenu open" id="maintenance-submenu">
-                    <a class="submenu-link" href="monthly-bill.html">▤ Monthly Billing</a>
-                    <a class="submenu-link" href="payment-records.html">↗ Payment Records</a>
-                    <a class="submenu-link" href="penyata-akaun.html">▧ Penyata Akaun</a>
-                </div>
-            </div>
-
-            <div class="nav-heading">Pentadbiran</div>
-            <a class="nav-link" href="resit.html">
-                <span class="nav-icon">🧾</span><span>Pengurusan Resit</span>
-            </a>
-            <a class="nav-link" href="settings.html">
-                <span class="nav-icon">⚙️</span><span>System Settings</span>
-            </a>
-        </aside>
-
-        <main class="main-content">
-            <div class="page-heading">
-                <h2>Dashboard Pengurusan</h2>
-                <p>Selamat datang ke sistem pengurusan PPAI.</p>
-            </div>
-
-            <section class="welcome-banner">
-                <h3>Dashboard PPAI</h3>
+        <div class="banner-overlay">
+            <div class="banner-content">
+                <h2>Dashboard PPAI</h2>
                 <p>
                     Portal pengurusan penduduk, kenderaan dan pengguna
                     bagi komuniti Alam Idaman.
                 </p>
-            </section>
+            </div>
+        </div>
+    </section>
 
-            <section class="profile">
-                <h3 id="welcome">Memeriksa sesi login...</h3>
-                <p id="details">Sila tunggu sebentar.</p>
-                <div class="status" id="status">Menyemak sesi login...</div>
-            </section>
-        </main>
-    </div>
+    <!-- MAIN DASHBOARD -->
+    <main class="container">
 
+        <div class="section-heading">
+            <h2>Dashboard Pengurusan</h2>
+            <p>Selamat datang ke sistem pengurusan PPAI.</p>
+        </div>
+
+        <section class="profile">
+            <h3 id="welcome">Memeriksa sesi login...</h3>
+            <p id="details">Sila tunggu sebentar.</p>
+            <div class="status" id="status">Menyemak sesi login...</div>
+        </section>
+        
+        <section class="cards">
+        
+            <!-- 1. CARIAN NO PLATE -->
+            <article class="card users">
+                <div class="card-icon" aria-hidden="true">🔎</div>
+                <h3>Carian No Plate</h3>
+                <p>
+                    Membuat carian nombor pendaftaran kenderaan
+                    daripada rekod Google Sheets.
+                </p>
+                <a class="button" href="carian-no-plate.html">
+                    CARIAN NO PLATE
+                </a>
+            </article>
+        
+            <!-- 2. PENGURUSAN PENDUDUK -->
+            <article class="card residents">
+                <div class="card-icon" aria-hidden="true">👥</div>
+                <h3>Pengurusan Penduduk</h3>
+                <p>
+                    Pengurusan maklumat penduduk dan unit kediaman
+                    Alam Idaman.
+                </p>
+                <a class="button" href="penduduk.html">PENGURUSAN PENDUDUK</a>                
+            </article>
+        
+            <!-- 3. PENGURUSAN KENDERAAN -->
+            <article class="card vehicles">
+                <div class="card-icon" aria-hidden="true">🚘</div>
+                <h3>Pengurusan Kenderaan</h3>
+                <p>
+                    Pengurusan maklumat kenderaan dan nombor pendaftaran
+                    kenderaan penduduk.
+                </p>
+                <a class="button" href="kenderaan.html">PENGURUSAN KENDERAAN</a>  
+            </article>
+
+            <!-- 4. PENGURUSAN PERUBAHAN KENDERAAN -->
+            <article class="card changes">
+                <div class="card-icon" aria-hidden="true">🔄</div>
+                <h3>Pengurusan Perubahan</h3>
+                <p>
+                    Semakan rekod penambahan, kemas kini dan pemadaman
+                    kenderaan serta pengesahan status permohonan.
+                </p>
+                <a class="button" href="pengurusan-perubahan.html">
+                    PENGURUSAN PERUBAHAN
+                </a>
+            </article>
+            
+            <!-- 5. SENARAI PELAWAT -->
+            <article class="card visitors">
+                <div class="card-icon" aria-hidden="true">🛂</div>
+                <h3>Senarai Pelawat</h3>
+                <p>
+                    Paparan rekod pelawat mengikut harian dan bulanan,
+                    termasuk Unit Rumah, No Plate, Tujuan Lawatan,
+                    Scan Terakhir dan Email Pendaftar.
+                </p>
+                <a class="button" href="senarai-pelawat.html">
+                    SENARAI PELAWAT
+                </a>
+            </article>
+
+            <!-- 6. EMAIL LOG -->
+            <article class="card email-log">
+                <div class="card-icon" aria-hidden="true">📧</div>
+                <h3>Email Log</h3>
+                <p>
+                    Semakan rekod penghantaran e-mel VMS,
+                    termasuk Visitor Pass, Expiry Reminder,
+                    status penghantaran dan mesej ralat.
+                </p>
+                <a class="button" href="email-log.html">
+                    EMAIL LOG
+                </a>
+            </article>
+            
+            <!-- 7. GUARD REPORT -->
+            <article class="card guard-report">
+                <div class="card-icon" aria-hidden="true">🛡️</div>
+                <h3>Guard Report</h3>
+                <p>
+                    Semakan laporan aktiviti imbasan pengawal keselamatan
+                    bagi rekod Pelawat dan Open House mengikut tarikh,
+                    status, Unit Rumah dan nombor plat.
+                </p>
+                <a class="button" href="guard-report.html">
+                    GUARD REPORT
+                </a>
+            </article>
+            
+            <!-- 8. PENGURUSAN MAINTENANCE -->
+            <article class="card maintenance">
+                <div class="card-icon" aria-hidden="true">💰</div>
+                <h3>Pengurusan Maintenance</h3>
+                <p>
+                    Pengurusan rekod bayaran maintenance bulanan,
+                    bayaran tambahan, Extra Parking dan pendahuluan
+                    bagi setiap unit kediaman Alam Idaman.
+                </p>
+                <a class="button" href="maintenance.html">
+                    PENGURUSAN MAINTENANCE
+                </a>
+            </article>
+
+            <!-- 9. PENGURUSAN RESIT -->
+            <article class="card receipts">
+                <div class="card-icon" aria-hidden="true">🧾</div>
+                <h3>Pengurusan Resit</h3>
+                <p>
+                    Pengeluaran dan pengurusan resit rasmi PPAI,
+                    termasuk maklumat pembayar, butiran bayaran,
+                    pengiraan jumlah dan cetakan resit.
+                </p>
+                <a class="button" href="resit.html">
+                    PENGURUSAN RESIT
+                </a>
+            </article>
+            
+            <!-- 10. SYSTEM SETTINGS -->
+            <article class="card settings">
+                <div class="card-icon" aria-hidden="true">⚙️</div>
+                <h3>System Settings</h3>
+                <p>
+                    Pengurusan tetapan sistem VMS termasuk Admin Email,
+                    Scanner License, Register License dan Allow All OH.
+                </p>
+                <a class="button" href="settings.html">
+                    SYSTEM SETTINGS
+                </a>
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER SAMA SEPERTI INDEX -->
     <footer class="footer">
         <strong>ALAM IDAMAN</strong><br>
         Visitor Management System (VMS)<br>
@@ -355,8 +552,6 @@
     </footer>
 
     <script>
-window.PPAIAuth.ready.then(function(){
-
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
         const LOGIN_URL = 'https://alamidaman.github.io/vms/admin/';
         const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
@@ -489,19 +684,9 @@ window.PPAIAuth.ready.then(function(){
             }
         );
 
-        const maintenanceToggle = document.getElementById('maintenance-toggle');
-        const maintenanceSubmenu = document.getElementById('maintenance-submenu');
-
-        maintenanceToggle.addEventListener('click', function () {
-            const expanded = maintenanceToggle.getAttribute('aria-expanded') === 'true';
-            maintenanceToggle.setAttribute('aria-expanded', String(!expanded));
-            maintenanceSubmenu.classList.toggle('open', !expanded);
-        });
-
         initDashboard();
-    
-}).catch(function(error){console.error(error);});
-</script>
+    </script>
 
+</div>
 </body>
 </html>

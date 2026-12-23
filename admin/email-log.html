@@ -25,9 +25,28 @@ button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color
 @media(max-width:900px){.filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-grid button{width:100%}}
 @media(max-width:760px){.header-inner{flex-wrap:wrap;padding:15px 16px}.logo{width:54px;height:54px}.brand h1{font-size:19px}.brand p{font-size:10px}.header-actions{width:100%;margin-left:0}.header-btn{flex:1}.banner{height:200px}.container{padding:25px 13px 35px}.section-heading h2{font-size:23px}.panel{padding:16px}.filter-grid{grid-template-columns:1fr}.quota-panel{align-items:flex-start;flex-direction:column}.quota-actions{width:100%}.quota-actions button{flex:1}}
 </style>
-<script src="auth.js"></script>
+<style id="ppai-unified-shell">
+:root{--ppai-side:#111827;--ppai-blue:#2f67df;--ppai-bg:#f4f6fa;--ppai-ink:#172033;--ppai-muted:#718096;--ppai-line:#e7ebf2}
+body{background:var(--ppai-bg)!important;color:var(--ppai-ink)!important;padding-top:0!important}
+.ppai-sidebar{position:fixed;z-index:1000;inset:0 auto 0 0;width:226px;background:var(--ppai-side);color:#fff;padding:19px 15px;overflow-y:auto}
+.ppai-brand{display:flex;align-items:center;gap:11px;padding:0 8px 29px}.ppai-logo{width:37px;height:37px;border-radius:10px;background:var(--ppai-blue);display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff}.ppai-brand-name{font-size:15px;font-weight:800;letter-spacing:.2px}.ppai-brand-sub{font-size:9px;color:#9ca3af;margin-top:4px}
+.ppai-group{margin-top:9px}.ppai-group-title{padding:11px 10px 8px;color:#788397;font-size:9px;font-weight:800;letter-spacing:1px}.ppai-link{display:flex;align-items:center;gap:11px;padding:11px 10px;margin:3px 0;border-radius:8px;color:#cbd5e1;text-decoration:none;font:500 12px Arial,sans-serif}.ppai-link:hover{background:#1e293b;color:white}.ppai-link.active{background:#263f70;color:white}.ppai-ico{width:17px;text-align:center;font-size:14px}
+.ppai-main{margin-left:226px;min-height:100vh;padding-top:60px}.ppai-topbar{height:60px;position:fixed;z-index:999;top:0;left:226px;right:0;background:#fff;border-bottom:1px solid var(--ppai-line);display:flex;align-items:center;justify-content:space-between;padding:0 27px;font:700 12px Arial,sans-serif;color:var(--ppai-ink)}.ppai-topright{font-size:10px;color:var(--ppai-muted);font-weight:400}
+/* Remove old portal masthead/banner so every module uses the same shell */
+body>header,body>section.banner,body>header.header,body>header:not(.ppai-topbar){display:none!important}
+body>.container,body>main.container,body>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+body>.app{display:block!important;min-height:100vh!important;padding-top:0!important}body>.app>.sidebar{display:none!important}body>.app>.main{margin:0!important;padding-top:0!important}body>.app>.main>.topbar{display:none!important}body>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+body>.container>.section-heading,body>.container>.heading{margin-top:0!important}
+@media(max-width:800px){.ppai-sidebar{width:68px;padding:14px 8px}.ppai-brand{padding:0 6px 18px}.ppai-brand-name,.ppai-brand-sub,.ppai-group-title,.ppai-link span:last-child{display:none}.ppai-logo{width:42px;height:42px}.ppai-link{justify-content:center;padding:12px 4px}.ppai-ico{font-size:17px}.ppai-main{margin-left:68px}.ppai-topbar{left:68px;padding:0 14px}.ppai-topright{display:none}body>.container,body>main.container,body>main,body>.app>.main>.content{padding:20px 14px!important}}
+</style>
+<style id="ppai-shell-layout-fix">
+.ppai-main>.container,.ppai-main>main.container,.ppai-main>main{max-width:none!important;width:auto!important;margin:0!important;padding:28px 30px 38px!important}
+.ppai-main>.app{display:block!important;min-height:100vh!important}.ppai-main>.app>.sidebar{display:none!important}.ppai-main>.app>.main{margin:0!important;padding:0!important}.ppai-main>.app>.main>.topbar{display:none!important}.ppai-main>.app>.main>.content{max-width:none!important;padding:28px 30px 38px!important}
+@media(max-width:800px){.ppai-main>.container,.ppai-main>main.container,.ppai-main>main,.ppai-main>.app>.main>.content{padding:20px 14px!important}}
+</style>
 </head>
 <body>
+<aside class="ppai-sidebar"><div class="ppai-brand"><div class="ppai-logo">P</div><div><div class="ppai-brand-name">PPAI BILLING</div><div class="ppai-brand-sub">Alam Idaman Management</div></div></div><div class="ppai-group"><div class="ppai-group-title">UTAMA</div><a class="ppai-link" href="dashboard.html"><span class="ppai-ico">▦</span><span>Dashboard</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENGURUSAN</div><a class="ppai-link" href="carian-no-plate.html"><span class="ppai-ico">⌕</span><span>Carian No Plate</span></a><a class="ppai-link" href="penduduk.html"><span class="ppai-ico">♟</span><span>Pengurusan Penduduk</span></a><a class="ppai-link" href="kenderaan.html"><span class="ppai-ico">▣</span><span>Pengurusan Kenderaan</span></a><a class="ppai-link" href="pengurusan-perubahan.html"><span class="ppai-ico">↻</span><span>Pengurusan Perubahan</span></a><a class="ppai-link" href="senarai-pelawat.html"><span class="ppai-ico">▧</span><span>Senarai Pelawat</span></a><a class="ppai-link active" href="email-log.html"><span class="ppai-ico">✉</span><span>Email Log</span></a><a class="ppai-link" href="guard-report.html"><span class="ppai-ico">⬟</span><span>Guard Report</span></a></div><div class="ppai-group"><div class="ppai-group-title">MAINTENANCE</div><a class="ppai-link" href="monthly-bill.html"><span class="ppai-ico">▤</span><span>Monthly Billing</span></a><a class="ppai-link" href="payment-records.html"><span class="ppai-ico">↗</span><span>Payment Records</span></a><a class="ppai-link" href="penyata-akaun.html"><span class="ppai-ico">▧</span><span>Penyata Akaun</span></a></div><div class="ppai-group"><div class="ppai-group-title">PENTADBIRAN</div><a class="ppai-link" href="resit.html"><span class="ppai-ico">▤</span><span>Pengurusan Resit</span></a><a class="ppai-link" href="settings.html"><span class="ppai-ico">⚙</span><span>System Settings</span></a></div></aside><div class="ppai-topbar"><span>Email Log</span><span class="ppai-topright">Alam Idaman Taman Tasik Puchong</span></div><div class="ppai-main">
 <header class="header"><div class="header-inner">
 <img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
 <div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
@@ -60,8 +79,6 @@ button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color
 </main>
 <footer class="footer"><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Rekod penghantaran e-mel untuk rujukan pengurusan.</footer>
 <script>
-window.PPAIAuth.ready.then(function(){
-
 (() => {
 'use strict';
 
@@ -311,8 +328,7 @@ $('logout').onclick=async()=>{
 })();
 
 })();
-
-}).catch(function(error){console.error(error);});
 </script>
+</div>
 </body>
 </html>
