@@ -504,187 +504,278 @@
 </div>
 
 <script>
-  let pageData = null;
+  
+const API_URL = 'https://script.google.com/macros/s/AKfycbwyQmwa-UDOeSTfwKKE74JEpuu_tQowdvGSQam58fugy01IlNjIStlZVdTQ29t-_EZeNA/exec';
 
-  function currentMonth() {
-    const now = new Date();
-    return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+let pageData = null;
+let jsonpCounter = 0;
+
+function currentMonth() {
+  const now = new Date();
+  return now.getFullYear() + '-' +
+    String(now.getMonth() + 1).padStart(2, '0');
+}
+
+document.getElementById('monthFilter').value = currentMonth();
+
+/**
+ * API request menggunakan JSONP.
+ * Membolehkan GitHub Pages membaca Google Apps Script.
+ */
+function apiRequest(params) {
+  return new Promise((resolve, reject) => {
+    const callbackName = 'ppaiCallback_' + (++jsonpCounter);
+
+    const query = new URLSearchParams({
+      ...params,
+      callback: callbackName
+    });
+
+    const script = document.createElement('script');
+    script.src = API_URL + '?' + query.toString();
+    script.async = true;
+
+    let completed = false;
+
+    function cleanup() {
+      delete window[callbackName];
+      script.remove();
+
+      if (timeout) clearTimeout(timeout);
+    }
+
+    function finish(callback, value) {
+      if (completed) return;
+
+      completed = true;
+      cleanup();
+      callback(value);
+    }
+
+    window[callbackName] = data => {
+      finish(resolve, data);
+    };
+
+    script.onerror = () => {
+      finish(reject, new Error(
+        'Gagal menghubungi Google Apps Script API.'
+      ));
+    };
+
+    const timeout = setTimeout(() => {
+      finish(reject, new Error(
+        'Permintaan API mengambil masa terlalu lama.'
+      ));
+    }, 30000);
+
+    document.head.appendChild(script);
+  });
+}
+
+function money(value) {
+  return 'RM' + Number(value || 0).toLocaleString('en-MY', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function showMessage(text, type) {
+  const el = document.getElementById('message');
+  el.textContent = text;
+  el.className = 'message ' + type;
+
+  window.setTimeout(() => {
+    el.className = 'message';
+  }, 6000);
+}
+
+function setLoading(loading) {
+  document.querySelector('.content').classList.toggle('loading', loading);
+}
+
+/**
+ * Load dashboard daripada Google Sheets.
+ */
+async function loadData() {
+  const month = document.getElementById('monthFilter').value;
+  const block = document.getElementById('blockFilter').value || 'ALL';
+
+  setLoading(true);
+
+  try {
+    const data = await apiRequest({
+      action: 'dashboard',
+      month: month,
+      block: block
+    });
+
+    if (!data.success) {
+      throw new Error(data.message || 'Gagal membaca data dashboard.');
+    }
+
+    renderData(data);
+
+  } catch (error) {
+    showMessage(error.message || String(error), 'error');
+
+  } finally {
+    setLoading(false);
+  }
+}
+
+/**
+ * Paparkan data dashboard.
+ */
+function renderData(data) {
+  pageData = data;
+
+  const blockSelect = document.getElementById('blockFilter');
+  const selectedBlock = blockSelect.value || 'ALL';
+
+  blockSelect.innerHTML = '<option value="ALL">Semua Blok</option>';
+
+  (data.blocks || []).forEach(block => {
+    const option = document.createElement('option');
+    option.value = block.code;
+    option.textContent = 'Blok ' + block.code;
+    blockSelect.appendChild(option);
+  });
+
+  if ([...blockSelect.options].some(o => o.value === selectedBlock)) {
+    blockSelect.value = selectedBlock;
   }
 
-  document.getElementById('monthFilter').value = currentMonth();
+  document.getElementById('totalBills').textContent =
+    Number(data.summary.totalBills || 0).toLocaleString('en-MY');
 
-  function money(value) {
-    return 'RM' + Number(value || 0).toLocaleString('en-MY', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+  document.getElementById('totalAmount').textContent =
+    money(data.summary.totalAmount);
+
+  document.getElementById('draftCount').textContent =
+    Number(data.summary.draftCount || 0).toLocaleString('en-MY');
+
+  document.getElementById('lockedCount').textContent =
+    Number(data.summary.lockedCount || 0).toLocaleString('en-MY');
+
+  const tbody = document.getElementById('billingTable');
+  tbody.innerHTML = '';
+
+  if (!data.rows || data.rows.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="12">
+          <div class="empty">
+            <div class="empty-icon">📄</div>
+            <strong>Tiada rekod bil</strong>
+            <div style="margin-top:6px">
+              Tiada bil untuk bulan atau blok yang dipilih.
+            </div>
+          </div>
+        </td>
+      </tr>`;
+  } else {
+    data.rows.forEach(row => {
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td class="unit">${escapeHtml(row.unit)}</td>
+        <td class="resident">${escapeHtml(row.name)}</td>
+        <td class="amount">${money(row.bulanan)}</td>
+        <td class="amount">${money(row.extra)}</td>
+        <td class="amount">${money(row.parking)}</td>
+        <td class="amount">${money(row.penambahan)}</td>
+        <td class="amount"><strong>${money(row.total)}</strong></td>
+        <td>${paidMark(row.paid.bulanan)}</td>
+        <td>${paidMark(row.paid.extra)}</td>
+        <td>${paidMark(row.paid.parking)}</td>
+        <td>${paidMark(row.paid.penambahan)}</td>
+        <td>
+          <span class="status ${
+            row.status === 'LOCKED' ? 'status-locked' : 'status-draft'
+          }">${escapeHtml(row.status)}</span>
+        </td>
+      `;
+
+      tbody.appendChild(tr);
     });
   }
 
-  function showMessage(text, type) {
-    const el = document.getElementById('message');
-    el.textContent = text;
-    el.className = 'message ' + type;
+  document.getElementById('recordCount').textContent =
+    data.rows.length.toLocaleString('en-MY') + ' rekod';
+}
 
-    window.setTimeout(() => {
-      el.className = 'message';
-    }, 6000);
+function paidMark(isPaid) {
+  return isPaid
+    ? '<span class="paid" title="Paid">✓</span>'
+    : '<span class="unpaid" title="Belum dibayar">×</span>';
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  })[char]);
+}
+
+/**
+ * Jana bil melalui API.
+ */
+async function generateBills() {
+  const selected = document.getElementById('monthFilter').value;
+
+  if (!selected) {
+    showMessage('Sila pilih bulan bil terlebih dahulu.', 'error');
+    return;
   }
 
-  function setLoading(loading) {
-    document.querySelector('.content').classList.toggle('loading', loading);
-  }
+  const parts = selected.split('-');
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
 
-  function loadData() {
-    const month = document.getElementById('monthFilter').value;
-    const block = document.getElementById('blockFilter').value;
+  if (!confirm('Jana bil untuk ' + selected + '?')) return;
 
-    setLoading(true);
+  const button = document.getElementById('generateBtn');
 
-    google.script.run
-      .withSuccessHandler(renderData)
-      .withFailureHandler(error => {
-        setLoading(false);
-        showMessage(error.message || String(error), 'error');
-      })
-      .getMonthlyBillingPageData(month, block);
-  }
+  button.disabled = true;
+  button.textContent = 'Sedang menjana...';
+  setLoading(true);
 
-  function renderData(data) {
+  try {
+    const result = await apiRequest({
+      action: 'generate',
+      year: year,
+      month: month
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || 'Gagal menjana bil.');
+    }
+
+    showMessage(
+      result.message || (
+        'Proses selesai. Bil dijana: ' + (result.generated || 0)
+      ),
+      'success'
+    );
+
+    await loadData();
+
+  } catch (error) {
+    showMessage(error.message || String(error), 'error');
+
+  } finally {
+    button.disabled = false;
+    button.textContent = '+ Jana Bil';
     setLoading(false);
-    pageData = data;
-
-    const blockSelect = document.getElementById('blockFilter');
-    const selectedBlock = blockSelect.value;
-
-    if (data.blocks) {
-      blockSelect.innerHTML = '<option value="ALL">Semua Blok</option>';
-
-      data.blocks.forEach(block => {
-        const option = document.createElement('option');
-        option.value = block.code;
-        option.textContent = 'Blok ' + block.code;
-        blockSelect.appendChild(option);
-      });
-
-      if ([...blockSelect.options].some(o => o.value === selectedBlock)) {
-        blockSelect.value = selectedBlock;
-      }
-    }
-
-    document.getElementById('totalBills').textContent =
-      data.summary.totalBills.toLocaleString('en-MY');
-
-    document.getElementById('totalAmount').textContent =
-      money(data.summary.totalAmount);
-
-    document.getElementById('draftCount').textContent =
-      data.summary.draftCount.toLocaleString('en-MY');
-
-    document.getElementById('lockedCount').textContent =
-      data.summary.lockedCount.toLocaleString('en-MY');
-
-    const tbody = document.getElementById('billingTable');
-    tbody.innerHTML = '';
-
-    if (!data.rows || data.rows.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="12">
-            <div class="empty">
-              <div class="empty-icon">📄</div>
-              <strong>Tiada rekod bil</strong>
-              <div style="margin-top:6px">Tiada bil untuk bulan atau blok yang dipilih.</div>
-            </div>
-          </td>
-        </tr>`;
-    } else {
-      data.rows.forEach(row => {
-        const tr = document.createElement('tr');
-
-        tr.innerHTML = `
-          <td class="unit">${escapeHtml(row.unit)}</td>
-          <td class="resident">${escapeHtml(row.name)}</td>
-          <td class="amount">${money(row.bulanan)}</td>
-          <td class="amount">${money(row.extra)}</td>
-          <td class="amount">${money(row.parking)}</td>
-          <td class="amount">${money(row.penambahan)}</td>
-          <td class="amount"><strong>${money(row.total)}</strong></td>
-          <td>${paidMark(row.paid.bulanan)}</td>
-          <td>${paidMark(row.paid.extra)}</td>
-          <td>${paidMark(row.paid.parking)}</td>
-          <td>${paidMark(row.paid.penambahan)}</td>
-          <td><span class="status ${row.status === 'LOCKED' ? 'status-locked' : 'status-draft'}">${escapeHtml(row.status)}</span></td>
-        `;
-
-        tbody.appendChild(tr);
-      });
-    }
-
-    document.getElementById('recordCount').textContent =
-      data.rows.length.toLocaleString('en-MY') + ' rekod';
   }
+}
 
-  function paidMark(isPaid) {
-    return isPaid
-      ? '<span class="paid" title="Paid">✓</span>'
-      : '<span class="unpaid" title="Belum dibayar">×</span>';
-  }
+// Muatkan dashboard apabila halaman dibuka.
+loadData();
 
-  function escapeHtml(value) {
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
-    })[char]);
-  }
-
-  function generateBills() {
-    const selected = document.getElementById('monthFilter').value;
-
-    if (!selected) {
-      showMessage('Sila pilih bulan bil terlebih dahulu.', 'error');
-      return;
-    }
-
-    const parts = selected.split('-');
-    const year = Number(parts[0]);
-    const month = Number(parts[1]);
-
-    if (!confirm('Jana bil untuk ' + selected + '?')) return;
-
-    const button = document.getElementById('generateBtn');
-    button.disabled = true;
-    button.textContent = 'Sedang menjana...';
-    setLoading(true);
-
-    google.script.run
-      .withSuccessHandler(result => {
-        button.disabled = false;
-        button.textContent = '+ Jana Bil';
-        setLoading(false);
-
-        if (result && result.success) {
-          showMessage(
-            result.message || ('Bil berjaya dijana: ' + result.generated),
-            'success'
-          );
-          loadData();
-        } else {
-          showMessage('Proses jana bil tidak berjaya.', 'error');
-        }
-      })
-      .withFailureHandler(error => {
-        button.disabled = false;
-        button.textContent = '+ Jana Bil';
-        setLoading(false);
-        showMessage(error.message || String(error), 'error');
-      })
-      .generateMonthlyBillingFromWebApp(year, month);
-  }
-
-  loadData();
 </script>
 </body>
 </html>
