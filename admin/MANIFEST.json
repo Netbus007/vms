@@ -1,0 +1,19 @@
+{
+  "protected_pages": [
+    "settings.html",
+    "payment-records.html",
+    "dashboard.html",
+    "guard-report.html",
+    "penduduk.html",
+    "carian-no-plate.html",
+    "penyata-akaun.html",
+    "email-log.html",
+    "kenderaan.html",
+    "resit.html",
+    "pengurusan-perubahan.html",
+    "senarai-pelawat.html",
+    "monthly-bill.html"
+  ],
+  "shared_auth": "auth.js",
+  "login_page": "index.html"
+}
