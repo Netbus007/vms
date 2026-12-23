@@ -239,7 +239,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 1000px;
+      min-width: 1120px;
     }
 
     th {
@@ -330,6 +330,26 @@
       font-size: 11px;
       border-top: 1px solid var(--border);
     }
+
+
+    .charge-cell { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+    .charge-cell input { width: 15px; height: 15px; accent-color: var(--green); cursor: pointer; }
+    .charge-cell span { font-variant-numeric: tabular-nums; }
+    .remark-cell { max-width: 180px; overflow: hidden; text-overflow: ellipsis; color: #64748b; }
+    .action-btn { border: 1px solid #dbe3ef; background: #fff; color: #1d4ed8; border-radius: 7px; padding: 7px 11px; font: inherit; font-weight: 700; cursor: pointer; }
+    .action-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .modal-backdrop { display:none; position:fixed; inset:0; z-index:20; background:rgba(15,23,42,.48); align-items:center; justify-content:center; padding:18px; }
+    .modal-backdrop.open { display:flex; }
+    .edit-modal { width:min(480px,100%); background:#fff; border-radius:14px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.2); }
+    .edit-modal h2 { margin:0 0 5px; font-size:18px; }
+    .modal-subtitle { color:var(--muted); font-size:11px; margin-bottom:18px; }
+    .edit-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .edit-field { display:flex; flex-direction:column; gap:6px; color:#475569; font-size:11px; font-weight:600; }
+    .edit-field input, .edit-field textarea { width:100%; }
+    .edit-field textarea { min-height:72px; resize:vertical; border:1px solid #dce3ed; border-radius:7px; padding:10px; font:inherit; }
+    .edit-field.full { grid-column:1/-1; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
+    .modal-actions button { font:inherit; }
 
     @media(max-width: 1000px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -476,20 +496,18 @@
               <tr>
                 <th>Unit</th>
                 <th>Nama Penduduk</th>
-                <th class="amount">Bulanan</th>
-                <th class="amount">Extra</th>
-                <th class="amount">Parking</th>
-                <th class="amount">Penambahan</th>
                 <th class="amount">Jumlah</th>
+                <th>Status</th>
                 <th>Bulanan</th>
                 <th>Extra</th>
                 <th>Parking</th>
                 <th>Penambahan</th>
-                <th>Status</th>
+                <th>Remark</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody id="billingTable">
-              <tr><td colspan="12" class="empty">Memuatkan data...</td></tr>
+              <tr><td colspan="10" class="empty">Memuatkan data...</td></tr>
             </tbody>
           </table>
         </div>
@@ -501,6 +519,28 @@
       </div>
     </section>
   </main>
+</div>
+
+
+<div class="modal-backdrop" id="editModal">
+  <div class="edit-modal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h2 id="editTitle">Edit Bil</h2>
+    <div class="modal-subtitle" id="editSubtitle"></div>
+    <form id="editForm">
+      <input type="hidden" id="editRowNumber">
+      <div class="edit-grid">
+        <label class="edit-field">Bulanan (RM)<input id="editBulanan" type="number" min="0" step="0.01" required></label>
+        <label class="edit-field">Extra (RM)<input id="editExtra" type="number" min="0" step="0.01" required></label>
+        <label class="edit-field">Parking (RM)<input id="editParking" type="number" min="0" step="0.01" required></label>
+        <label class="edit-field">Penambahan (RM)<input id="editPenambahan" type="number" min="0" step="0.01" required></label>
+        <label class="edit-field full">Remark<textarea id="editRemark" placeholder="Catatan bil..."></textarea></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" onclick="closeEditModal()">Batal</button>
+        <button type="submit" class="primary-btn" id="saveEditBtn">Simpan</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <script>
@@ -663,7 +703,7 @@ function renderData(data) {
   if (!data.rows || data.rows.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="12">
+        <td colspan="10">
           <div class="empty">
             <div class="empty-icon">📄</div>
             <strong>Tiada rekod bil</strong>
@@ -676,26 +716,22 @@ function renderData(data) {
   } else {
     data.rows.forEach(row => {
       const tr = document.createElement('tr');
+      const locked = row.status === 'LOCKED';
 
       tr.innerHTML = `
         <td class="unit">${escapeHtml(row.unit)}</td>
         <td class="resident">${escapeHtml(row.name)}</td>
-        <td class="amount">${money(row.bulanan)}</td>
-        <td class="amount">${money(row.extra)}</td>
-        <td class="amount">${money(row.parking)}</td>
-        <td class="amount">${money(row.penambahan)}</td>
         <td class="amount"><strong>${money(row.total)}</strong></td>
-        <td>${paidMark(row.paid.bulanan)}</td>
-        <td>${paidMark(row.paid.extra)}</td>
-        <td>${paidMark(row.paid.parking)}</td>
-        <td>${paidMark(row.paid.penambahan)}</td>
         <td>
-          <span class="status ${
-            row.status === 'LOCKED' ? 'status-locked' : 'status-draft'
-          }">${escapeHtml(row.status)}</span>
+          <span class="status ${locked ? 'status-locked' : 'status-draft'}">${escapeHtml(row.status)}</span>
         </td>
+        ${chargeCell(row, 'bulanan', row.bulanan)}
+        ${chargeCell(row, 'extra', row.extra)}
+        ${chargeCell(row, 'parking', row.parking)}
+        ${chargeCell(row, 'penambahan', row.penambahan)}
+        <td class="remark-cell" title="${escapeHtml(row.remark || '')}">${escapeHtml(row.remark || '—')}</td>
+        <td><button class="action-btn" ${locked ? 'disabled title="Bil LOCKED"' : ''} onclick="openEditModal(${Number(row.rowNumber)})">Edit</button></td>
       `;
-
       tbody.appendChild(tr);
     });
   }
@@ -704,11 +740,88 @@ function renderData(data) {
     data.rows.length.toLocaleString('en-MY') + ' rekod';
 }
 
-function paidMark(isPaid) {
-  return isPaid
-    ? '<span class="paid" title="Paid">✓</span>'
-    : '<span class="unpaid" title="Belum dibayar">×</span>';
+function chargeCell(row, category, amount) {
+  const checked = row.paid && row.paid[category] ? 'checked' : '';
+  return `<td>
+    <label class="charge-cell">
+      <input type="checkbox" data-row="${Number(row.rowNumber)}" data-category="${category}" ${checked}>
+      <span>${money(amount)}</span>
+    </label>
+  </td>`;
 }
+
+document.getElementById('billingTable').addEventListener('change', async event => {
+  const checkbox = event.target;
+  if (!checkbox.matches('input[type="checkbox"][data-category]')) return;
+
+  const previousValue = !checkbox.checked;
+  checkbox.disabled = true;
+
+  try {
+    const result = await apiRequest({
+      action: 'updatePaid',
+      rowNumber: checkbox.dataset.row,
+      category: checkbox.dataset.category,
+      paid: checkbox.checked
+    });
+
+    if (!result.success) throw new Error(result.message || 'Gagal menyimpan status bayaran.');
+    showMessage('Status pembayaran berjaya dikemaskini.', 'success');
+    await loadData();
+  } catch (error) {
+    checkbox.checked = previousValue;
+    showMessage(error.message || String(error), 'error');
+  } finally {
+    checkbox.disabled = false;
+  }
+});
+
+function openEditModal(rowNumber) {
+  const row = (pageData && pageData.rows || []).find(item => Number(item.rowNumber) === Number(rowNumber));
+  if (!row) return;
+
+  document.getElementById('editRowNumber').value = row.rowNumber;
+  document.getElementById('editSubtitle').textContent = row.unit + ' · ' + row.name + ' · ' + row.billingMonth;
+  document.getElementById('editBulanan').value = row.bulanan;
+  document.getElementById('editExtra').value = row.extra;
+  document.getElementById('editParking').value = row.parking;
+  document.getElementById('editPenambahan').value = row.penambahan;
+  document.getElementById('editRemark').value = row.remark || '';
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('open');
+}
+
+document.getElementById('editForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = document.getElementById('saveEditBtn');
+  button.disabled = true;
+  button.textContent = 'Menyimpan...';
+
+  try {
+    const result = await apiRequest({
+      action: 'updateBill',
+      rowNumber: document.getElementById('editRowNumber').value,
+      bulanan: document.getElementById('editBulanan').value,
+      extra: document.getElementById('editExtra').value,
+      parking: document.getElementById('editParking').value,
+      penambahan: document.getElementById('editPenambahan').value,
+      remark: document.getElementById('editRemark').value
+    });
+
+    if (!result.success) throw new Error(result.message || 'Gagal mengemaskini bil.');
+    closeEditModal();
+    showMessage(result.message || 'Bil berjaya dikemaskini.', 'success');
+    await loadData();
+  } catch (error) {
+    showMessage(error.message || String(error), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Simpan';
+  }
+});
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, char => ({
