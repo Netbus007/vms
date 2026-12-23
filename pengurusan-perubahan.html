@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102d4d">
+<title>Pengurusan Perubahan | Alam Idaman</title>
+<link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+<style>
+:root{--navy:#102d4d;--blue:#245a91;--green:#187044;--red:#b42318;--text:#1c2d40;--muted:#65758a;--background:#f3f6fa;--border:#e1e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:var(--background)}a{text-decoration:none}
+.header{background:var(--navy);color:white}.header-inner{max-width:1120px;margin:auto;padding:18px 24px;display:flex;align-items:center;gap:16px}
+.logo{width:66px;height:66px;object-fit:contain;background:white;padding:5px;border-radius:12px;flex-shrink:0}
+.brand h1{font-size:23px;margin:0 0 5px;letter-spacing:1px}.brand p{margin:0;color:#d6e4f2;font-size:13px;letter-spacing:.5px}
+.header-actions{margin-left:auto;display:flex;gap:10px}.header-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;border:1px solid rgba(255,255,255,.55);border-radius:10px;color:white;background:rgba(255,255,255,.10);font-size:12px;font-weight:bold;cursor:pointer;white-space:nowrap;gap:6px}
+.header-btn:hover{background:rgba(255,255,255,.2);border-color:#fff}.banner{position:relative;height:260px;overflow:hidden;background:#183c60}.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.banner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(90deg,rgba(8,29,52,.76),rgba(8,29,52,.22))}
+.banner-content{color:white;max-width:760px}.banner-content h2{font-size:clamp(28px,4vw,43px);margin:0 0 12px}.banner-content p{font-size:15px;line-height:1.7;margin:0}
+.container{max-width:1120px;margin:auto;padding:35px 24px 45px}.section-heading{text-align:center;margin-bottom:25px}.section-heading h2{color:var(--navy);font-size:27px;margin:0 0 10px}.section-heading p{color:var(--muted);margin:0;line-height:1.6}
+.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:22px;margin-bottom:22px;box-shadow:0 8px 26px rgba(16,45,77,.04)}.panel h3{color:var(--navy);margin:0 0 17px;font-size:19px}
+.search-row{display:grid;grid-template-columns:minmax(180px,1fr) 180px 180px auto auto;gap:10px}
+input,select{width:100%;min-width:0;padding:12px 13px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:var(--text);font-size:14px}
+input:focus,select:focus{outline:2px solid #b8d4f1;border-color:var(--blue)}button{border:0;border-radius:8px;padding:12px 18px;background:var(--blue);color:white;font-size:13px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.btn-light{background:#e8eef5;color:var(--navy)}.status-message{margin-top:14px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.status-message.error{color:var(--red)}.status-message.success{color:var(--green)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:13px 12px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}th{color:var(--navy);background:#f5f8fc;white-space:nowrap}td{overflow-wrap:anywhere}
+.unit{font-weight:bold;color:var(--navy);white-space:nowrap}.badge{display:inline-block;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:bold;white-space:nowrap;background:#edf1f5;color:#475569}
+.badge.pending{background:#fff0d5;color:#895900}.badge.approved,.badge.add{background:#e2f5e9;color:#187044}.badge.update{background:#e7f0fb;color:#245a91}.badge.delete{background:#fee4e2;color:#b42318}
+.change-detail{min-width:190px;line-height:1.7}.approve-btn{width:20px;height:20px;padding:0;border-radius:50%;background:#187044;color:#fff;font-size:10px;line-height:1}.approve-btn:hover{background:#125a36}.approve-btn:disabled{opacity:.5;cursor:wait}.approved-mark{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#e2f5e9;color:#187044;font-size:10px;font-weight:bold}.empty{padding:24px 10px;text-align:center;color:var(--muted);line-height:1.7}
+.pagination{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin-top:18px}.pagination button{min-width:38px;min-height:36px;padding:8px 11px;border:1px solid #d6e0eb;border-radius:8px;background:#fff;color:var(--navy);font-size:12px}
+.pagination button.active{background:var(--blue);border-color:var(--blue);color:#fff}.pagination button:disabled{opacity:.4;cursor:not-allowed}.pagination .ellipsis{display:inline-flex;align-items:center;justify-content:center;min-width:20px;padding:0 2px;color:var(--muted);font-size:14px}
+.pagination-info{width:100%;margin-top:3px;text-align:center;color:var(--muted);font-size:12px}.footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:23px 18px;font-size:12px;line-height:1.8}.footer strong{color:white}
+@media(max-width:900px){.search-row{grid-template-columns:1fr 1fr}.search-row input{grid-column:1/-1}}
+@media(max-width:760px){.header-inner{flex-wrap:wrap;padding:15px 16px}.logo{width:54px;height:54px}.brand h1{font-size:19px}.brand p{font-size:10px}.header-actions{width:100%;margin-left:0}.header-btn{flex:1}.banner{height:220px}.container{padding:27px 13px 35px}.section-heading h2{font-size:23px}.panel{padding:16px}.search-row{grid-template-columns:1fr}.search-row input{grid-column:auto}.search-row button{width:100%}.table-wrap table{min-width:1000px}.pagination{gap:5px}.pagination button{min-width:34px;min-height:34px;padding:7px 9px}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner">
+<img src="assets/logo.png" alt="Logo Alam Idaman" class="logo">
+<div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
+<div class="header-actions"><a class="header-btn" href="dashboard.html">← DASHBOARD</a><button class="header-btn" id="logout" type="button">🔐 LOG KELUAR</button></div>
+</div></header>
+<section class="banner"><img src="assets/banner.jpg" alt="Kawasan perumahan Alam Idaman"><div class="banner-overlay"><div class="banner-content">
+<h2>Pengurusan Perubahan Kenderaan</h2><p>Semakan rekod tambah, kemas kini dan pemadaman kenderaan penduduk Alam Idaman.</p>
+</div></div></section>
+<main class="container">
+<div class="section-heading"><h2>Rekod Perubahan Kenderaan</h2><p>Senarai rujukan perubahan untuk tindakan dan semakan manual.</p></div>
+<section class="panel"><h3>🔎 Carian Rekod Perubahan</h3>
+<form id="searchForm" class="search-row">
+<input id="q" type="search" placeholder="Cari unit rumah atau nombor plat..." autocomplete="off">
+<select id="statusFilter"><option value="all">Semua Status</option><option value="Pending">Pending</option><option value="Approved">Approved</option></select>
+<select id="actionFilter"><option value="all">Semua Tindakan</option><option value="ADD">ADD</option><option value="UPDATE">UPDATE</option><option value="DELETE">DELETE</option></select>
+<button id="search" type="submit">CARI</button><button id="reset" type="button" class="btn-light">RESET</button>
+</form><div id="status" class="status-message">Sedang mengesahkan sesi login...</div></section>
+<section class="panel"><h3>Senarai Rekod Perubahan</h3><div class="table-wrap"><table>
+<thead><tr><th>Tarikh &amp; Masa</th><th>Tindakan</th><th>Unit Rumah</th><th>Maklumat Lama</th><th>Maklumat Baharu</th><th>Status</th><th>Pengesahan</th></tr></thead>
+<tbody id="rows"><tr><td colspan="7" class="empty">Memuatkan rekod...</td></tr></tbody>
+</table></div><div id="pagination" class="pagination" aria-label="Navigasi halaman rekod"></div><div id="count" class="status-message"></div></section>
+</main>
+<footer class="footer"><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Sila pastikan semua maklumat kenderaan adalah tepat.</footer>
+<script>
+(() => {
+const API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_URL='https://alamidaman.github.io/vms/admin/';
+const TOKEN_KEY='PPAI_SESSION_TOKEN',token=sessionStorage.getItem(TOKEN_KEY),$=id=>document.getElementById(id);
+let records=[],currentPage=1;const PAGE_SIZE=10;
+if(!token){location.replace(LOGIN_URL);return;}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function jsonp(baseUrl,params={}){return new Promise((resolve,reject)=>{const cb='ppaiCb'+Date.now()+Math.floor(Math.random()*10000);const script=document.createElement('script');let settled=false;const timer=setTimeout(()=>{cleanup();reject(Error('API tidak memberi respons dalam 20 saat. Semak URL deployment dan fungsi doGet(e).'));},20000);function cleanup(){if(settled)return;settled=true;clearTimeout(timer);delete window[cb];script.remove();}window[cb]=data=>{cleanup();resolve(data);};script.onerror=()=>{cleanup();reject(Error('Gagal menghubungi API. Semak URL Web App dan kebenaran akses deployment.'));};const url=new URL(baseUrl);Object.entries({...params,token,callback:cb}).forEach(([key,value])=>url.searchParams.set(key,String(value??'')));script.src=url.toString();document.head.appendChild(script);});}
+function api(task,p={}){return jsonp(API_URL+'?'+new URLSearchParams({action:'kenderaan',task,...p}));}
+function message(msg,type='ok'){$('status').textContent=msg;$('status').className='status-message'+(type==='error'?' error':' success');}
+function loginCheck(){return jsonp(LOGIN_API_URL,{action:'api',task:'me'});}
+function vehicleInfo(category,type,plate){const parts=[category,type,plate].filter(v=>String(v||'').trim());return parts.length?parts.map(esc).join(' · '):'—';}
+function badgeClass(value){const v=String(value||'').toUpperCase();return ({PENDING:'pending',APPROVED:'approved',ADD:'add',UPDATE:'update',DELETE:'delete'})[v]||'';}
+function renderPage(){
+const total=records.length,totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));if(currentPage>totalPages)currentPage=totalPages;
+const start=(currentPage-1)*PAGE_SIZE,pageRecords=records.slice(start,start+PAGE_SIZE);
+$('rows').innerHTML=pageRecords.length?pageRecords.map(r=>`<tr><td>${esc(r.dateTime||'—')}</td><td><span class="badge ${badgeClass(r.action)}">${esc(r.action||'—')}</span></td><td class="unit">${esc(r.unit||'—')}</td><td><div class="change-detail">${vehicleInfo(r.oldCategory,r.oldVehicleType,r.oldPlate)}</div></td><td><div class="change-detail">${vehicleInfo(r.newCategory,r.newVehicleType,r.newPlate)}</div></td><td><span class="badge ${badgeClass(r.status)}">${esc(r.status||'—')}</span></td><td>${String(r.status||'').toLowerCase()==='pending'?`<button type="button" class="approve-btn" data-approve="${Number(r.row)}" title="Tandakan sebagai Approved" aria-label="Tandakan sebagai Approved">✓</button>`:'<span class="approved-mark" title="Telah diluluskan" aria-label="Telah diluluskan">✓</span>'}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">Tiada rekod perubahan ditemui.</td></tr>';
+$('count').textContent=total?`Memaparkan ${start+1}–${Math.min(start+PAGE_SIZE,total)} daripada ${total} rekod (${PAGE_SIZE} rekod setiap halaman).`:'0 rekod ditemui';
+const pagination=$('pagination');if(totalPages<=1){pagination.innerHTML='';return;}
+let html=`<button type="button" data-page="${currentPage-1}" ${currentPage===1?'disabled':''}>‹ Sebelum</button>`;
+const pages=new Set([1,totalPages]);for(let p=Math.max(1,currentPage-2);p<=Math.min(totalPages,currentPage+2);p++)pages.add(p);
+const sortedPages=Array.from(pages).sort((a,b)=>a-b);let previous=0;
+for(const page of sortedPages){if(previous&&page-previous>1)html+='<span class="ellipsis" aria-hidden="true">…</span>';html+=`<button type="button" data-page="${page}" class="${page===currentPage?'active':''}" ${page===currentPage?'aria-current="page"':''}>${page}</button>`;previous=page;}
+html+=`<button type="button" data-page="${currentPage+1}" ${currentPage===totalPages?'disabled':''}>Seterusnya ›</button><div class="pagination-info">Halaman ${currentPage} daripada ${totalPages}</div>`;pagination.innerHTML=html;
+}
+async function search(){
+$('rows').innerHTML='<tr><td colspan="7" class="empty">Mencari...</td></tr>';$('pagination').innerHTML='';
+const r=await api('changes',{q:$('q').value.trim(),status:$('statusFilter').value,actionFilter:$('actionFilter').value});
+if(!r.success)throw Error(r.message||'Gagal mendapatkan rekod perubahan.');records=r.records||[];currentPage=1;renderPage();
+}
+$('searchForm').onsubmit=e=>{e.preventDefault();search().then(()=>message('Carian rekod berjaya.')).catch(err=>message(err.message,'error'));};
+$('reset').onclick=()=>{$('q').value='';$('statusFilter').value='all';$('actionFilter').value='all';search().then(()=>message('Senarai rekod telah dipaparkan semula.')).catch(err=>message(err.message,'error'));};
+$('rows').onclick=async e=>{
+  const button=e.target.closest('[data-approve]');
+  if(!button||button.disabled)return;
+  const row=Number(button.dataset.approve);
+  if(!Number.isInteger(row)||row<2)return;
+  if(!confirm('Sahkan perubahan ini sebagai Approved?'))return;
+  button.disabled=true;
+  button.textContent='…';
+  try{
+    const result=await api('approveChange',{row});
+    if(!result.success)throw Error(result.message||'Gagal mengemas kini status.');
+    await search();
+    message('Status rekod berjaya ditukar kepada Approved.');
+  }catch(err){
+    button.disabled=false;
+    button.textContent='✓';
+    message(err.message,'error');
+  }
+};
+$('pagination').onclick=e=>{const button=e.target.closest('[data-page]');if(!button||button.disabled)return;const page=Number(button.dataset.page);if(!Number.isInteger(page)||page<1||page>Math.ceil(records.length/PAGE_SIZE))return;currentPage=page;renderPage();};
+$('logout').onclick=async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout'});}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);};
+(async()=>{try{const s=await loginCheck();if(!s.success||!s.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return;}message('Sesi sah. Memuatkan rekod perubahan...');await search();message('Rekod perubahan berjaya dimuatkan.');}catch(e){message(e.message,'error');$('count').textContent='Gagal memuatkan data';$('rows').innerHTML='<tr><td colspan="7" class="empty">'+esc(e.message)+'</td></tr>';}})();
+})();
+</script>
+</body>
+</html>

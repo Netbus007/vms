@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Pemantauan Guard | Alam Idaman</title>
+<style>
+:root{--navy:#102d4d;--blue:#1769aa;--bg:#f4f6f9;--border:#e4e8ee;--text:#253247;--muted:#718096}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:var(--navy);color:#fff}.header-inner{max-width:1180px;margin:auto;padding:17px 22px;display:flex;align-items:center;gap:14px}
+.logo{width:58px;height:58px;object-fit:contain;background:#fff;padding:4px;border-radius:10px}.brand h1{font-size:21px;margin:0 0 5px}.brand p{margin:0;color:#d6e4f2;font-size:12px}
+.header-actions{margin-left:auto;display:flex;gap:8px}.header-actions a,.header-actions button{color:#fff;text-decoration:none;background:#ffffff1c;border:1px solid #ffffff70;border-radius:8px;padding:11px 13px;font-size:12px;font-weight:bold;cursor:pointer}
+.banner{height:190px;position:relative;background:#183c60 url('assets/banner.jpg') center/cover no-repeat}.banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#081d34c9,#081d3450)}
+.banner-content{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:white;padding:20px}.banner h2{font-size:clamp(25px,4vw,38px);margin:0 0 10px}.banner p{max-width:720px;line-height:1.6;margin:0;font-size:14px}
+.container{max-width:1180px;margin:auto;padding:28px 20px 42px}.intro{text-align:center;margin:0 0 22px}.intro h2{color:var(--navy);font-size:24px;margin:0 0 7px}.intro p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+.panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:19px;margin-bottom:17px}.panel h3{font-size:16px;margin:0 0 15px}
+.tabs,.actions,.filter-tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin-bottom:18px}.tabs button,.filter-tabs button{background:#edf1f5;color:#46566b}.tabs button.active,.filter-tabs button.active{background:var(--navy);color:#fff}
+button{border:0;border-radius:7px;padding:11px 15px;font-size:12px;font-weight:bold;cursor:pointer;background:var(--blue);color:#fff}button:disabled{opacity:.55;cursor:not-allowed}.light{background:#edf1f5;color:#344054}.green{background:#16834a}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:end}label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}input{width:100%;height:41px;border:1px solid #d8dee8;border-radius:7px;padding:0 10px;font-size:14px;color:var(--text)}
+.hint,.message,.count{font-size:12px;color:var(--muted);line-height:1.6}.message{margin-top:12px}.message.error{color:#b42318}.message.success{color:#16834a}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.stat{border:1px solid var(--border);border-radius:9px;padding:14px}.stat-label{font-size:11px;color:var(--muted)}.stat-value{font-size:26px;font-weight:bold;margin-top:7px}
+.filter-tabs{margin-bottom:14px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}th{background:#f1f4f8;color:#475467;text-align:left;padding:12px 10px;white-space:nowrap}td{padding:11px 10px;border-bottom:1px solid #edf0f3;white-space:nowrap}.empty{text-align:center;color:var(--muted);padding:28px}
+.status{display:inline-block;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:bold;background:#edf1f5;color:#475467}.ok{background:#e5f5eb;color:#137333}.warn{background:#fff3d6;color:#946200}.bad{background:#fde8e7;color:#b42318}
+.pagination{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:16px}.pagination button{padding:8px 11px}.pagination button.active{background:var(--navy)}
+footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:22px;font-size:12px;line-height:1.8}footer strong{color:#fff}
+@media(max-width:850px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.header-inner{flex-wrap:wrap;padding:13px}.logo{width:48px;height:48px}.brand h1{font-size:18px}.header-actions{width:100%;margin:4px 0 0}.header-actions>*{flex:1;text-align:center}.container{padding:22px 12px 32px}.panel{padding:14px}.filters{grid-template-columns:1fr}.banner{height:175px}}
+</style>
+</head>
+<body>
+<header><div class="header-inner">
+<img src="assets/logo.png" class="logo" alt="Logo Alam Idaman">
+<div class="brand"><h1>ALAM IDAMAN</h1><p>PORTAL PENDAFTARAN PELAWAT</p></div>
+<div class="header-actions"><a href="dashboard.html">← DASHBOARD</a><button id="logout">LOG KELUAR</button></div>
+</div></header>
+<section class="banner"><div class="banner-content"><h2>Laporan Pemantauan Guard</h2><p>Pemantauan rekod Pelawat, IN tanpa imbasan QR dan pendaftaran Open House di Alam Idaman.</p></div></section>
+<main class="container">
+<div class="intro"><h2>Rekod Pelawat &amp; Open House</h2><p>Laporan ini menggunakan data terus daripada tab Pelawat dan Open House dalam Sheet 2.</p></div>
+
+<section class="panel">
+<h3>Jenis Laporan</h3>
+<div class="tabs">
+<button class="active" data-type="Pelawat">PELAWAT</button>
+<button data-type="IN">IN (TANPA SCAN QR)</button>
+<button data-type="Open House">OPEN HOUSE</button>
+</div>
+<h3>Penapis Laporan</h3>
+<p class="hint" id="hint">Pelawat memaparkan rekod daripada tab Pelawat. Status QR ditentukan melalui Scan Time Terakhir.</p>
+<form id="filterForm" class="filters">
+<div id="startWrap"><label for="startDate">Tarikh Mula</label><input type="date" id="startDate"></div>
+<div id="endWrap"><label for="endDate">Tarikh Akhir</label><input type="date" id="endDate"></div>
+<div><label for="q">Carian</label><input type="search" id="q" placeholder="Unit / Nama / Plat / ID"></div>
+<div class="actions"><button id="searchBtn" type="submit">CARI</button><button id="resetBtn" class="light" type="button">RESET</button></div>
+</form>
+<div id="message" class="message">Mengesahkan sesi login...</div>
+</section>
+
+<section class="panel">
+<h3>Ringkasan</h3>
+<div class="summary">
+<div class="stat"><div class="stat-label" id="labelTotal">Jumlah Rekod</div><div class="stat-value" id="total">0</div></div>
+<div class="stat"><div class="stat-label" id="labelA">SUDAH DIIMBAS</div><div class="stat-value" id="statA">0</div></div>
+<div class="stat"><div class="stat-label" id="labelB">BELUM DIIMBAS</div><div class="stat-value" id="statB">0</div></div>
+<div class="stat"><div class="stat-label" id="labelC">IN (BELUM DIIMBAS)</div><div class="stat-value" id="statC">0</div></div>
+</div>
+</section>
+
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+<h3 style="margin:0">Senarai Rekod</h3><div class="actions"><button id="whatsapp" class="green" type="button">KONGSI WHATSAPP</button><button id="refresh" class="light" type="button">↻ MUAT SEMULA</button></div>
+</div>
+<div class="filter-tabs" id="ohFilters" style="display:none">
+<button class="active" data-status="">SEMUA</button><button data-status="ACTIVE">ACTIVE</button><button data-status="EXPIRED">EXPIRED</button><button data-status="OTHER">LAIN-LAIN</button>
+</div>
+<div class="table-wrap"><table><thead id="thead"></thead><tbody id="tbody"><tr><td class="empty">Memuatkan rekod...</td></tr></tbody></table></div>
+<div class="count" id="count"></div><div class="pagination" id="pagination"></div>
+</section>
+</main>
+<footer><strong>ALAM IDAMAN</strong><br>Visitor Management System (VMS)<br>Laporan aktiviti pengawal keselamatan.</footer>
+<script>
+(() => {
+'use strict';
+const API_URL = 'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_API_URL='https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_URL='https://alamidaman.github.io/vms/admin/';
+const TOKEN_KEY='PPAI_SESSION_TOKEN', PAGE_SIZE=10;
+const $=id=>document.getElementById(id);
+let token=sessionStorage.getItem(TOKEN_KEY), selectedType='Pelawat', selectedStatus='', records=[], page=1, summary={};
+
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function jsonp(url,params={},timeout=20000){return new Promise((resolve,reject)=>{
+ const cb='ppaiReport'+Date.now()+Math.floor(Math.random()*10000),script=document.createElement('script'),u=new URL(url);
+ Object.entries({...params,callback:cb}).forEach(([k,v])=>u.searchParams.set(k,String(v??'')));
+ let done=false;const timer=setTimeout(()=>finish(Error('API tidak memberi respons. Semak deployment Apps Script.')),timeout);
+ function finish(err,data){if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();err?reject(err):resolve(data)}
+ window[cb]=data=>finish(null,data);script.onerror=()=>finish(Error('Gagal menghubungi API.'));script.src=u.toString();document.head.appendChild(script);
+})}
+function msg(t,kind=''){ $('message').textContent=t;$('message').className='message '+kind }
+async function checkSession(){
+ token=sessionStorage.getItem(TOKEN_KEY);if(!token){location.replace(LOGIN_URL);return false}
+ const r=await jsonp(LOGIN_API_URL,{action:'api',task:'me',token},10000);
+ if(!r||!r.success||!r.user){sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL);return false}
+ return true;
+}
+function mode(){
+ const oh=selectedType==='Open House',manual=selectedType==='IN';
+
+ // Julat tarikh digunakan untuk semua jenis laporan.
+ $('startWrap').style.display='';
+ $('endWrap').style.display='';
+
+ $('ohFilters').style.display=oh?'flex':'none';
+ if(!oh)selectedStatus='';
+
+ if(selectedType==='Pelawat'){
+  $('hint').textContent='Memaparkan pas pelawat yang masih sah hari ini, termasuk pas mingguan. Status QR dikira berdasarkan imbasan pada hari ini sahaja.';
+  $('labelTotal').textContent='Jumlah Rekod Pelawat';$('labelA').textContent='SUDAH DIIMBAS';$('labelB').textContent='BELUM DIIMBAS';$('labelC').textContent='IN (BELUM DIIMBAS)';
+ }else if(manual){
+  $('hint').textContent='Memaparkan rekod yang mempunyai Status IN = IN dan belum diimbas melalui QR pada hari ini. Imbasan pada hari sebelumnya juga dikira BELUM DIIMBAS hari ini. Sumber: tab Pelawat.';
+  $('labelTotal').textContent='Jumlah IN Manual';
+  $('labelA').textContent='STATUS IN = IN';
+  $('labelB').textContent='BELUM SCAN HARI INI';
+  $('labelC').textContent='SUDAH SCAN HARI INI';
+ }else{
+  $('hint').textContent='Rekod pendaftaran daripada tab Open House berdasarkan Tarikh Open House. Count dipaparkan seperti dalam tab.';
+  $('labelTotal').textContent='Jumlah Pendaftaran';$('labelA').textContent='ACTIVE';$('labelB').textContent='EXPIRED';$('labelC').textContent='JUMLAH COUNT';
+ }
+}
+async function search(){
+ $('searchBtn').disabled=true;msg('Sedang mendapatkan data laporan...');
+ $('tbody').innerHTML='<tr><td class="empty">Memuatkan rekod...</td></tr>';
+ try{
+  const startDate=$('startDate').value;
+  const endDate=$('endDate').value;
+
+  if(!startDate||!endDate)throw Error('Sila pilih Tarikh Mula dan Tarikh Akhir.');
+  if(startDate>endDate)throw Error('Tarikh Mula tidak boleh melebihi Tarikh Akhir.');
+
+  const p={
+   api:'guard_report_sheet2',
+   type:selectedType,
+   q:$('q').value.trim(),
+   token,
+   startDate,
+   endDate
+  };
+
+  const r=await jsonp(API_URL,p,30000);if(!r||!r.success)throw Error(r?.message||'Carian gagal.');
+  records=r.records||[];summary=r.summary||{};page=1;
+  $('total').textContent=summary.total||0;
+  $('statA').textContent=selectedType==='Open House'?(summary.active||0):selectedType==='Pelawat'?(summary.scanned||0):(summary.manualIn||0);
+  $('statB').textContent=selectedType==='Open House'?(summary.expired||0):selectedType==='Pelawat'?(summary.notScanned||0):(summary.notScanned||0);
+  $('statC').textContent=selectedType==='Open House'?(summary.totalCount||0):selectedType==='Pelawat'?(summary.manualIn||0):(summary.scanned||0);
+  mode();render();msg(records.length+' rekod ditemui.','success');
+ }catch(e){msg(e.message||'Ralat laporan.','error');$('tbody').innerHTML=`<tr><td class="empty">${esc(e.message)}</td></tr>`}
+ finally{$('searchBtn').disabled=false}
+}
+function filtered(){
+ if(selectedType!=='Open House')return records;
+ return records.filter(r=>!selectedStatus|| (selectedStatus==='OTHER'?!['ACTIVE','EXPIRED'].includes(String(r.status).toUpperCase()):String(r.status).toUpperCase()===selectedStatus));
+}
+function render(){
+ const items=filtered(),pages=Math.max(1,Math.ceil(items.length/PAGE_SIZE));page=Math.min(page,pages);
+ const subset=items.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+ let heads='',body='';
+ if(selectedType==='Pelawat'||selectedType==='IN'){
+  heads='<tr><th>Visitor ID</th><th>Unit</th><th>Nama Penduduk</th><th>Nama Pelawat</th><th>No. Plat</th><th>Tarikh Lawatan</th><th>Scan Time Terakhir</th><th>Status QR Hari Ini</th><th>Status IN</th><th>Status Rekod</th></tr>';
+  body=subset.map(r=>`<tr><td>${esc(r.referenceId)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.visitorName)}</td><td><b>${esc(r.plate)}</b></td><td>${esc(r.visitDate)}</td><td>${esc(r.lastScan||'—')}</td><td><span class="status ${r.scanned?'ok':'warn'}">${r.scanned?'SUDAH DIIMBAS':'BELUM DIIMBAS'}</span></td><td>${esc(r.statusIn||'—')}</td><td>${esc(r.passStatus||'—')}</td></tr>`).join('');
+ }else{
+  heads='<tr><th>Open House ID</th><th>Tarikh Daftar</th><th>Tarikh Open House</th><th>Unit</th><th>Nama Tuan Rumah</th><th>No. Telefon</th><th>Count</th><th>Status</th><th>Email Pendaftar</th></tr>';
+  body=subset.map(r=>`<tr><td>${esc(r.openHouseId)}</td><td>${esc(r.timestamp)}</td><td>${esc(r.eventDate)}</td><td>${esc(r.unit)}</td><td>${esc(r.residentName)}</td><td>${esc(r.phone)}</td><td><b>${esc(r.count)}</b></td><td><span class="status ${r.status==='ACTIVE'?'ok':r.status==='EXPIRED'?'bad':'warn'}">${esc(r.status)}</span></td><td>${esc(r.registrantEmail)}</td></tr>`).join('');
+ }
+ $('thead').innerHTML=heads;$('tbody').innerHTML=body||`<tr><td colspan="10" class="empty">Tiada rekod ditemui.</td></tr>`;
+ $('count').textContent=items.length?`Memaparkan ${((page-1)*PAGE_SIZE)+1}–${Math.min(page*PAGE_SIZE,items.length)} daripada ${items.length} rekod.`:'0 rekod.';
+ $('pagination').innerHTML=pages>1?Array.from({length:pages},(_,i)=>`<button data-page="${i+1}" class="${page===i+1?'active':''}">${i+1}</button>`).join(''):'';
+}
+function share(){
+ const items=filtered();
+ if(!items.length){msg('Tiada rekod untuk dikongsi.','error');return}
+
+ let t='*LAPORAN PEMANTAUAN GUARD - ALAM IDAMAN*\n';
+
+ if(selectedType==='Pelawat'){
+  const scannedItems=items.filter(r=>r.scanned);
+  const manualItems=items.filter(r=>String(r.statusIn||'').trim().toUpperCase()==='IN'&&!r.scanned);
+  const notScannedItems=items.filter(r=>!r.scanned&&!manualItems.includes(r));
+
+  t+=`\n*Jumlah Rekod Pelawat*\n*${summary.total??items.length}*`;
+  t+=`\n\n*SUDAH DIIMBAS*\n*${summary.scanned??scannedItems.length}*`;
+  scannedItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+
+  t+=`\n\n*BELUM DIIMBAS*\n*${summary.notScanned??(notScannedItems.length+manualItems.length)}*`;
+  notScannedItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+
+  t+=`\n\n*IN (BELUM DIIMBAS)*\n*${summary.manualIn??manualItems.length}*`;
+  manualItems.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+ }else if(selectedType==='IN'){
+  t+=`\n*Jumlah IN Manual*\n*${summary.total??items.length}*`;
+  items.forEach(r=>{t+=`\n• ${r.plate||'-'} - ${r.unit||'-'}`;});
+ }else{
+  t+=`\nJenis: ${selectedType}\nJumlah: ${items.length}\n`;
+  items.forEach((r,i)=>{
+   t+=`\n${i+1}. ${r.referenceId}\nUnit: ${r.unit||'-'}\nNo. Plat: ${r.plate||'-'}\nNama: ${r.residentName||'-'}\n`;
+   t+=`Tarikh OH: ${r.eventDate}\nCount: ${r.count}\nStatus: ${r.status}\n`;
+  });
+ }
+
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+}
+document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{selectedType=b.dataset.type;document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));mode();search()}));
+document.querySelectorAll('[data-status]').forEach(b=>b.addEventListener('click',()=>{selectedStatus=b.dataset.status;document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x===b));page=1;render()}));
+$('filterForm').addEventListener('submit',e=>{e.preventDefault();search()});
+$('resetBtn').addEventListener('click',()=>{$('startDate').value=today();$('endDate').value=today();$('q').value='';selectedStatus='';document.querySelectorAll('[data-status]').forEach(x=>x.classList.toggle('active',x.dataset.status===''));search()});
+$('refresh').addEventListener('click',search);$('whatsapp').addEventListener('click',share);
+$('pagination').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(b){page=Number(b.dataset.page);render()}});
+$('logout').addEventListener('click',async()=>{try{await jsonp(LOGIN_API_URL,{action:'api',task:'logout',token},10000)}catch(e){}sessionStorage.removeItem(TOKEN_KEY);location.replace(LOGIN_URL)});
+(async()=>{$('startDate').value=today();$('endDate').value=today();mode();try{if(await checkSession())await search()}catch(e){msg(e.message,'error')}})();
+})();
+</script>
+</body>
+</html>
