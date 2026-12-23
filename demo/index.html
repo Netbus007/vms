@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -352,6 +353,73 @@
     .modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
     .modal-actions button { font:inherit; }
 
+
+    .payment-modal[hidden] { display: none !important; }
+    .payment-modal {
+      position: fixed; inset: 0; z-index: 1000;
+      display: grid; place-items: center;
+      padding: 18px; background: rgba(15,23,42,.55);
+    }
+    .payment-dialog {
+      width: min(100%, 520px); background: #fff; border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2); overflow: hidden;
+    }
+    .payment-head {
+      display:flex; justify-content:space-between; align-items:flex-start;
+      padding:20px 22px; border-bottom:1px solid var(--border);
+    }
+    .payment-head h3 { margin:0 0 5px; font-size:16px; }
+    .payment-head p { margin:0; color:var(--muted); font-size:11px; }
+    .payment-close {
+      border:0; background:transparent; font-size:24px; cursor:pointer;
+      color:#64748b; line-height:1;
+    }
+    .payment-body { padding:20px 22px; }
+    .payment-summary {
+      display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:9px; margin-bottom:18px;
+    }
+    .payment-summary > div {
+      padding:12px; border:1px solid var(--border); border-radius:9px;
+      background:#f8fafc;
+    }
+    .payment-summary small { display:block; color:var(--muted); font-size:10px; margin-bottom:6px; }
+    .payment-summary strong { font-size:14px; }
+    .payment-fields { display:grid; gap:13px; }
+    .payment-fields label { display:grid; gap:6px; color:#475569; font-size:11px; font-weight:600; }
+    .payment-fields input,.payment-fields select { width:100%; }
+    .payment-hint {
+      color:#64748b; font-size:11px; line-height:1.55;
+      background:#eff6ff; border-radius:8px; padding:11px 12px; margin:15px 0 0;
+    }
+    .payment-actions {
+      display:flex; justify-content:flex-end; gap:9px;
+      padding:15px 22px; border-top:1px solid var(--border);
+    }
+    .payment-actions button {
+      border-radius:8px; padding:10px 15px; border:0;
+      font:600 12px Inter,Arial,sans-serif; cursor:pointer;
+    }
+    .payment-cancel { background:#eef2f7; color:#334155; }
+    .payment-save { background:var(--primary); color:#fff; }
+    .payment-save:disabled { opacity:.55; cursor:wait; }
+    .record-btn {
+      border:0; border-radius:7px; padding:7px 10px;
+      background:#eff6ff; color:#1d4ed8; font-weight:700;
+      font-size:10px; cursor:pointer; white-space:nowrap;
+    }
+    .record-btn:hover { background:#dbeafe; }
+
+    .action-cell { min-width: 190px; white-space: nowrap; }
+    .action-cell .action-btn, .action-cell .record-btn { margin: 2px; }
+    .charge-cell { display:flex; align-items:center; gap:7px; }
+
+    @media(max-width:560px) {
+      .payment-summary { grid-template-columns:1fr; }
+      .payment-head,.payment-body { padding-left:16px; padding-right:16px; }
+      .payment-actions { padding-left:16px; padding-right:16px; }
+    }
+
     @media(max-width: 1000px) {
       .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .sidebar { width: 205px; }
@@ -479,7 +547,7 @@
         <div class="panel-heading">
           <div>
             <div class="panel-title">Senarai Bil Penduduk</div>
-            <div class="panel-description">Semakan bil mengikut bulan dan blok.</div>
+            <div class="panel-description">Semakan bil, status bayaran kategori dan rekod bayaran sebenar mengikut bulan dan blok.</div>
           </div>
 
           <div class="filters">
@@ -548,6 +616,58 @@
         <button type="submit" class="primary-btn" id="saveEditBtn">Simpan</button>
       </div>
     </form>
+  </div>
+</div>
+
+
+<div id="paymentModal" class="payment-modal" hidden>
+  <div class="payment-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentTitle">
+    <div class="payment-head">
+      <div>
+        <h3 id="paymentTitle">Rekod Bayaran</h3>
+        <p id="paymentUnit"></p>
+      </div>
+      <button type="button" class="payment-close" onclick="closePaymentModal()" aria-label="Tutup">&times;</button>
+    </div>
+    <div class="payment-body">
+      <div class="payment-summary">
+        <div><small>Amaun Asal Bulan Ini</small><strong id="paymentOriginal">RM0.00</strong></div>
+        <div><small>Telah Diagih</small><strong id="paymentPaid">RM0.00</strong></div>
+        <div><small>Baki Bulan Ini</small><strong id="paymentBalance">RM0.00</strong></div>
+      </div>
+      <div class="payment-fields">
+        <label>Kategori Bayaran
+          <select id="paymentCategory">
+            <option value="bulanan">Bulanan</option>
+            <option value="extra">Extra</option>
+            <option value="parking">Parking</option>
+            <option value="penambahan">Penambahan</option>
+          </select>
+        </label>
+        <label>Jumlah Diterima (RM)
+          <input id="paymentAmount" type="number" min="0.01" step="0.01" placeholder="Contoh: 50.00">
+        </label>
+        <label>Kaedah Bayaran
+          <select id="paymentMethod">
+            <option value="">Pilih kaedah</option>
+            <option value="Online Transfer">Online Transfer</option>
+            <option value="Cash">Cash</option>
+            <option value="Cheque">Cheque</option>
+            <option value="其他">Lain-lain</option>
+          </select>
+        </label>
+        <label>No. Rujukan / Catatan (jika ada)
+          <input id="paymentReference" type="text" maxlength="120" placeholder="No. transaksi / resit">
+        </label>
+      </div>
+      <p class="payment-hint">
+        Bayaran akan diagihkan secara FIFO kepada tunggakan kategori yang sama bermula dari bulan paling lama hingga bulan dipilih. Jika ada lebihan selepas semua bil terdahulu dan bulan ini dijelaskan, lebihan disimpan sebagai Resident Credit. Amaun asal bil tidak akan berubah.
+      </p>
+    </div>
+    <div class="payment-actions">
+      <button type="button" class="payment-cancel" onclick="closePaymentModal()">BATAL</button>
+      <button type="button" class="payment-save" id="savePaymentBtn" onclick="savePayment()">SIMPAN BAYARAN</button>
+    </div>
   </div>
 </div>
 
@@ -639,6 +759,119 @@ function showMessage(text, type) {
 
 function setLoading(loading) {
   document.querySelector('.content').classList.toggle('loading', loading);
+}
+
+
+const paymentCategoryLabels = {
+  bulanan: 'Bulanan',
+  extra: 'Extra',
+  parking: 'Parking',
+  penambahan: 'Penambahan'
+};
+let activePaymentUnit = '';
+let activePaymentMonth = '';
+let activePaymentBalances = null;
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').hidden = true;
+  activePaymentUnit = '';
+  activePaymentBalances = null;
+}
+
+async function openPaymentModal(unit, residentName) {
+  const month = document.getElementById('monthFilter').value;
+  if (!month) {
+    showMessage('Sila pilih bulan bil terlebih dahulu.', 'error');
+    return;
+  }
+
+  activePaymentUnit = unit;
+  activePaymentMonth = month;
+  document.getElementById('paymentUnit').textContent =
+    unit + ' · ' + (residentName || '');
+  document.getElementById('paymentAmount').value = '';
+  document.getElementById('paymentReference').value = '';
+  document.getElementById('paymentMethod').value = '';
+  document.getElementById('paymentModal').hidden = false;
+  document.getElementById('paymentOriginal').textContent = 'Memuatkan...';
+  document.getElementById('paymentPaid').textContent = 'Memuatkan...';
+  document.getElementById('paymentBalance').textContent = 'Memuatkan...';
+
+  try {
+    const result = await apiRequest({
+      action: 'getbalance',
+      unit: unit,
+      billingMonth: month
+    });
+    if (result.success === false) {
+      throw new Error(result.message || 'Gagal mendapatkan baki bil.');
+    }
+    activePaymentBalances = result;
+    updatePaymentCategorySummary();
+  } catch (error) {
+    closePaymentModal();
+    showMessage(error.message || String(error), 'error');
+  }
+}
+
+function updatePaymentCategorySummary() {
+  if (!activePaymentBalances) return;
+  const category = document.getElementById('paymentCategory').value;
+  const item = activePaymentBalances.categories &&
+    activePaymentBalances.categories[category] || {};
+  document.getElementById('paymentOriginal').textContent = money(item.original || 0);
+  document.getElementById('paymentPaid').textContent = money(item.paid || 0);
+  document.getElementById('paymentBalance').textContent = money(item.balance || 0);
+}
+document.getElementById('paymentCategory').addEventListener('change', updatePaymentCategorySummary);
+
+async function savePayment() {
+  const amount = Number(document.getElementById('paymentAmount').value);
+  const category = document.getElementById('paymentCategory').value;
+  const paymentMethod = document.getElementById('paymentMethod').value;
+  const reference = document.getElementById('paymentReference').value.trim();
+
+  if (!activePaymentUnit || !activePaymentMonth) {
+    showMessage('Maklumat unit atau bulan tidak sah.', 'error');
+    return;
+  }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage('Masukkan jumlah bayaran yang sah.', 'error');
+    return;
+  }
+
+  const button = document.getElementById('savePaymentBtn');
+  button.disabled = true;
+  button.textContent = 'Menyimpan...';
+
+  try {
+    const result = await apiRequest({
+      action: 'recordpayment',
+      unit: activePaymentUnit,
+      billingMonth: activePaymentMonth,
+      category: category,
+      amount: amount.toFixed(2),
+      paymentMethod: paymentMethod,
+      reference: reference
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || 'Gagal menyimpan bayaran.');
+    }
+
+    const message = 'Bayaran ' + money(result.received) +
+      ' berjaya direkod. Diagih: ' + money(result.allocated) +
+      '. Resident Credit ditambah: ' + money(result.creditAdded) + '.';
+
+    closePaymentModal();
+    showMessage(message, 'success');
+    await loadData();
+  } catch (error) {
+    showMessage(error.message || String(error), 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = 'SIMPAN BAYARAN';
+  }
 }
 
 /**
@@ -740,7 +973,12 @@ function renderData(data) {
         ${chargeCell(row, 'parking', row.parking)}
         ${chargeCell(row, 'penambahan', row.penambahan)}
         <td class="remark-cell" title="${escapeHtml(row.remark || '')}">${escapeHtml(row.remark || '—')}</td>
-        <td><button class="action-btn" ${locked ? 'disabled title="Bil LOCKED"' : ''} onclick="openEditModal(${Number(row.rowNumber)})">Edit</button></td>
+        <td class="action-cell">
+          <button class="action-btn" ${locked ? 'disabled title="Bil LOCKED"' : ''} onclick="openEditModal(${Number(row.rowNumber)})">Edit Bil</button>
+          <button class="record-btn" type="button"
+            data-unit="${escapeHtml(row.unit)}" data-name="${escapeHtml(row.name)}"
+            onclick="openPaymentModal(this.dataset.unit,this.dataset.name)">Rekod Bayaran</button>
+        </td>
       `;
       tbody.appendChild(tr);
     });
@@ -762,49 +1000,16 @@ function normalizeBlockCode(value) {
 
 function chargeCell(row, category, amount) {
   const isZero = Number(amount || 0) <= 0;
-  const checked = row.paid && row.paid[category] ? 'checked' : '';
-  const disabled = isZero ? 'disabled' : '';
-  const labelClass = isZero ? 'charge-cell disabled' : 'charge-cell';
-  const title = isZero ? 'Tiada caj untuk kategori ini' : 'Tandakan jika sudah dibayar';
+  const checked = !!(row.paid && row.paid[category]);
+  const mark = isZero
+    ? '<span class="unpaid" title="Tiada caj">—</span>'
+    : checked
+      ? '<span class="paid" title="Kategori telah dijelaskan">✓</span>'
+      : '<span class="unpaid" title="Belum dijelaskan sepenuhnya">×</span>';
 
-  return `<td>
-    <label class="${labelClass}" title="${title}">
-      <input type="checkbox" data-row="${Number(row.rowNumber)}" data-category="${category}" ${checked} ${disabled}>
-      <span>${money(amount)}</span>
-    </label>
-  </td>`;
+  return `<td><div class="charge-cell">${mark}<span>${money(amount)}</span></div></td>`;
 }
 
-document.getElementById('billingTable').addEventListener('change', async event => {
-  const checkbox = event.target;
-  if (!checkbox.matches('input[type="checkbox"][data-category]')) return;
-
-  const previousValue = !checkbox.checked;
-  const nextValue = checkbox.checked;
-  const row = (pageData && pageData.rows || []).find(item => Number(item.rowNumber) === Number(checkbox.dataset.row));
-  const category = checkbox.dataset.category;
-
-  // UI bertukar serta-merta; hanya rollback jika simpanan gagal.
-  if (row) row.paid[category] = nextValue;
-  checkbox.disabled = true;
-
-  try {
-    const result = await apiRequest({
-      action: 'updatePaid',
-      rowNumber: checkbox.dataset.row,
-      category: category,
-      paid: nextValue
-    });
-
-    if (!result.success) throw new Error(result.message || 'Gagal menyimpan status bayaran.');
-  } catch (error) {
-    checkbox.checked = previousValue;
-    if (row) row.paid[category] = previousValue;
-    showMessage(error.message || String(error), 'error');
-  } finally {
-    checkbox.disabled = false;
-  }
-});
 
 function openEditModal(rowNumber) {
   const row = (pageData && pageData.rows || []).find(item => Number(item.rowNumber) === Number(rowNumber));
