@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102d4d">
+<title>Ringkasan Rekod Pembayaran | Alam Idaman</title>
+<link rel="stylesheet" href="assets/maintenance.css">
+<style>
+.payment-toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.payment-toolbar .field{flex:1;min-width:160px}
+.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.summary-card{padding:18px;background:#fff;border:1px solid var(--border);border-radius:12px;min-width:0}
+.summary-card .summary-label{font-size:13px;color:#64748b;margin-bottom:8px}
+.summary-card .summary-value{font-size:clamp(20px,3vw,27px);font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.summary-card.paid .summary-value{color:#17643b}.summary-card.outstanding .summary-value{color:#b45309}
+.summary-section{padding:18px;background:#fff;border:1px solid var(--border);border-radius:12px;margin-top:16px}
+.summary-section h3{margin:0 0 14px;color:var(--navy)}
+.category-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.category-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;background:#f7f9fc;border-radius:9px}
+.category-item span{color:#475569}.category-item strong{white-space:nowrap;color:var(--navy);font-variant-numeric:tabular-nums}
+.summary-footnote{margin-top:14px;color:#64748b;font-size:13px}
+@media(max-width:700px){.summary-grid{grid-template-columns:1fr}.category-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header"><div class="header-inner"><img class="logo" src="../assets/logo.png" onerror="this.src='../logo.png'" alt="Logo Alam Idaman"><div class="brand"><h1>ALAM IDAMAN</h1><p>PENGURUSAN MAINTENANCE</p></div><div class="header-actions"><a class="header-btn" href="../dashboard.html">← DASHBOARD PPAI</a><button class="header-btn" id="logout" type="button">LOG KELUAR</button></div></div></header>
+<section class="banner"><img src="../assets/banner.jpg" onerror="this.src='../banner.jpg'" alt=""><div class="banner-overlay"><div class="banner-content"><h2>Ringkasan Rekod Pembayaran</h2><p>Ringkasan caj, bayaran dan baki bagi rekod bil LOCKED.</p></div></div></section>
+<main class="container">
+<nav class="nav"><a href="index.html">Dashboard</a><a href="jana-bil.html">Jana Bil</a><a class="active" href="pembayaran.html">Rekod Pembayaran</a><a href="bil.html">Senarai Bil</a><a href="penyata.html">Penyata Akaun</a><a href="kredit.html">Resident Credit</a><a href="laporan.html">Laporan PDF</a></nav>
+<div class="heading"><h2>Ringkasan Rekod Pembayaran</h2><p>Paparan ringkas untuk semakan rekod lampau. Tiada pilihan kategori atau tindakan merekod bayaran.</p></div>
+<section class="panel"><div class="payment-toolbar"><div class="field"><label for="billingMonth">Bulan Bil</label><input type="month" id="billingMonth"></div><div class="field"><label for="searchUnit">Cari Unit / Nama</label><input id="searchUnit" placeholder="Contoh: B-01-01"></div><div class="field"><label for="blockFilter">Blok</label><select id="blockFilter"><option value="">Semua Blok</option><option value="01">01</option><option value="02">02</option><option value="03">03</option><option value="3A">3A</option><option value="05">05</option><option value="06">06</option><option value="07">07</option><option value="08">08</option><option value="09">09</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></div><button class="btn" id="loadBilling" type="button">CARI REKOD</button></div><div id="pageStatus" class="status"></div></section>
+<section class="panel">
+<div class="summary-grid">
+<div class="summary-card"><div class="summary-label">Jumlah Unit</div><div class="summary-value" id="totalUnits">0</div></div>
+<div class="summary-card"><div class="summary-label">Jumlah Caj</div><div class="summary-value" id="totalCharges">RM0.00</div></div>
+<div class="summary-card paid"><div class="summary-label">Jumlah Telah Dibayar</div><div class="summary-value" id="totalPaid">RM0.00</div></div>
+<div class="summary-card outstanding"><div class="summary-label">Jumlah Baki</div><div class="summary-value" id="totalOutstanding">RM0.00</div></div>
+</div>
+<div class="summary-section"><h3>Ringkasan Mengikut Kategori Caj</h3><div class="category-list">
+<div class="category-item"><span>Bulanan</span><strong id="maintenanceTotal">RM0.00</strong></div>
+<div class="category-item"><span>Extra Kenderaan</span><strong id="extraVehicleTotal">RM0.00</strong></div>
+<div class="category-item"><span>Parking</span><strong id="parkingTotal">RM0.00</strong></div>
+<div class="category-item"><span>Penambahan</span><strong id="additionalTotal">RM0.00</strong></div>
+<div class="category-item"><span>Pelarasan</span><strong id="adjustmentTotal">RM0.00</strong></div>
+</div><p class="summary-footnote" id="summaryInfo">Pilih bulan dan tekan CARI REKOD untuk melihat ringkasan.</p></div>
+</section>
+</main>
+<footer class="footer"><strong>ALAM IDAMAN</strong><br>PPAI · Taman Tasik Puchong</footer>
+<script>
+let billingRecords=[];
+function localMonthValue(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function amount(v){const n=Number(v||0);return Number.isFinite(n)?n:0;}
+function formatRM(v){return money(amount(v));}
+function pageInit(){$('billingMonth').value=localMonthValue();$('loadBilling').addEventListener('click',loadBilling);$('searchUnit').addEventListener('input',renderSummary);$('blockFilter').addEventListener('change',renderSummary);loadBilling();}
+async function loadBilling(){const month=$('billingMonth').value;if(!month){status('pageStatus','Sila pilih bulan bil.','error');return;}try{$('loadBilling').disabled=true;status('pageStatus','Memuatkan rekod bil LOCKED...');const r=await api('getMonthlyBilling',{month,status:'LOCKED'});if(!Array.isArray(r.records))throw Error('Format data API tidak sah.');billingRecords=r.records.map(row=>({billingId:row.billingId||'',billingMonth:row.billingMonth||month,unit:row.unit||'',residentName:row.residentName||'',maintenanceFee:amount(row.maintenanceFee),extraVehicleFee:amount(row.extraVehicleFee),parkingFee:amount(row.parkingFee),additionalPayment:amount(row.additionalPayment),adjustment:amount(row.adjustment),totalCharges:amount(row.totalCharges),outstanding:amount(row.outstanding),status:row.status||''})).filter(x=>x.unit&&x.billingId);renderSummary();status('pageStatus',billingRecords.length+' rekod bil LOCKED dimuatkan.','success');}catch(e){billingRecords=[];renderSummary();status('pageStatus',e.message,'error');}finally{$('loadBilling').disabled=false;}}
+function renderSummary(){const keyword=$('searchUnit').value.trim().toUpperCase();const block=$('blockFilter').value.toUpperCase();const rows=billingRecords.filter(r=>{const unit=r.unit.toUpperCase();const name=r.residentName.toUpperCase();if(keyword&&!unit.includes(keyword)&&!name.includes(keyword))return false;if(block&&unit.split('-')[1]!==block)return false;return true;});const sum=key=>rows.reduce((total,r)=>total+amount(r[key]),0);const charges=rows.reduce((total,r)=>total+r.totalCharges,0);const outstanding=rows.reduce((total,r)=>total+r.outstanding,0);$('totalUnits').textContent=rows.length;$('totalCharges').textContent=formatRM(charges);$('totalPaid').textContent=formatRM(Math.max(0,charges-outstanding));$('totalOutstanding').textContent=formatRM(outstanding);$('maintenanceTotal').textContent=formatRM(sum('maintenanceFee'));$('extraVehicleTotal').textContent=formatRM(sum('extraVehicleFee'));$('parkingTotal').textContent=formatRM(sum('parkingFee'));$('additionalTotal').textContent=formatRM(sum('additionalPayment'));$('adjustmentTotal').textContent=formatRM(sum('adjustment'));$('summaryInfo').textContent=rows.length?('Ringkasan untuk '+rows.length+' unit berdasarkan rekod bil LOCKED yang dipaparkan.'):'Tiada rekod dijumpai untuk tapisan ini.';}
+</script>
+<script src="assets/maintenance.js"></script><script>document.getElementById('logout').addEventListener('click',logout);auth().then(ok=>{if(ok&&window.pageInit)pageInit();}).catch(e=>status('pageStatus',e.message,'error'));</script>
+</body></html>

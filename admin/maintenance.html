@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengurusan Maintenance | Alam Idaman</title>
+<style>
+:root{
+  --navy:#102d4d;--blue:#245a91;--green:#187044;
+  --red:#b42318;--text:#1c2d40;--muted:#65758a;
+  --bg:#f3f6fa;--border:#e1e8f0
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+.header{background:var(--navy);color:white}
+.header-inner{max-width:1200px;margin:auto;padding:13px 20px;display:flex;align-items:center;gap:14px}
+.logo{width:58px;height:58px;object-fit:contain;background:white;border-radius:10px;padding:4px}
+.brand h1{font-size:20px;margin:0 0 4px}
+.brand p{font-size:11px;margin:0;color:#d5e2ef}
+.header-actions{margin-left:auto;display:flex;gap:8px}
+.header-btn{border:1px solid #ffffff66;color:white;text-decoration:none;background:#ffffff12;padding:10px 13px;border-radius:8px;font-size:12px;font-weight:bold;cursor:pointer}
+.banner{position: relative;height: 260px;overflow: hidden;background: #183c60;}
+.banner>img{width:100%;height:100%;object-fit:cover;opacity:.58}
+.banner-overlay{position: absolute;inset: 0;display: flex;align-items: center;justify-content: center;text-align: center; padding: 24px;background: linear-gradient( 90deg, rgba(8, 29, 52, .76), rgba(8, 29, 52, .22) );}
+.banner-content{color: white;max-width: 760px;}
+.banner-content h2{font-size:29px;margin:0 0 9px}
+.banner-content p{margin:0;max-width:700px;line-height:1.6}
+.container{max-width:1200px;margin:auto;padding:27px 20px 45px}
+.section-heading{margin-bottom:18px}
+.section-heading h2{font-size:24px;margin:0 0 7px}
+.section-heading p{color:var(--muted);margin:0;line-height:1.5}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:19px;margin-bottom:17px;box-shadow:0 3px 12px #183b5e08}
+.panel h3{font-size:16px;margin:0 0 15px}
+.filters{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}
+.field label{display:block;font-size:12px;font-weight:bold;color:#45566b;margin-bottom:7px}
+input,select{width:100%;border:1px solid #ccd7e3;border-radius:8px;padding:10px 11px;font:inherit;color:var(--text);background:white;min-width:0}
+.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold;cursor:pointer;font-size:12px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.green{background:var(--green)}
+.btn.light{background:#edf2f7;color:var(--text)}
+.status-message{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.5}
+.status-message.error{color:var(--red)}
+.status-message.success{color:var(--green)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:17px}
+.stat{background:white;border:1px solid var(--border);border-radius:12px;padding:15px}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
+.stat strong{font-size:21px;color:var(--navy)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:1060px}
+th,td{padding:13px 12px;border-bottom:1px solid var(--border);text-align:left;font-size:12px;vertical-align:middle}
+th{background:#f7f9fc;color:#64748b;font-size:10px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;font-weight:700}
+th:first-child{border-radius:8px 0 0 8px}
+th:last-child{border-radius:0 8px 8px 0}
+tbody tr{transition:background .15s ease}
+tbody tr:hover{background:#f8fafc}
+td.numeric{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#243b53}
+td.center,th.center{text-align:center}
+td.unit-cell{font-weight:700;color:var(--navy);white-space:nowrap}
+td.name-cell{min-width:170px;font-weight:500}
+td.charge-cell{font-weight:700}
+.payment-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:104px}
+.payment-check{width:18px;height:18px;margin:0;accent-color:var(--green);cursor:pointer}
+.payment-amount{font-size:11px;color:#52657b;white-space:nowrap;font-weight:500}
+.payment-detail{font-size:10px;color:#8794a5;white-space:nowrap;margin-top:-2px}
+.outstanding-cell{font-weight:700;color:#9f241d!important}
+.badge{display:inline-block;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.badge.paid{background:#e6f5ec;color:#17643b}
+.badge.partial{background:#fff3dc;color:#875000}
+.badge.none{background:#fdebea;color:#a32018}
+.badge.vacant{background:#e9edf2;color:#536273}
+.vacant-row{background:#f8fafc}
+.vacant-row td{color:#7b8794}
+.empty{text-align:center;color:var(--muted);padding:25px}
+.form-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.btn.pdf{background:#8b3030}
+.note{font-size:12px;color:var(--muted);line-height:1.6;margin-top:12px}
+.footer{background:var(--navy);color:#d5e2ef;text-align:center;padding:22px 15px;font-size:12px;line-height:1.8}
+.footer strong{color:white}
+
+.partial-edit{margin-left:auto}
+.modal-backdrop{position:fixed;inset:0;background:#102d4d99;display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.modal-backdrop.show{display:flex}
+.modal{width:min(100%,480px);max-height:90vh;overflow:auto;background:#fff;border-radius:14px;padding:20px;box-shadow:0 20px 60px #0003}
+.modal h3{margin:0 0 6px;color:var(--navy)}
+.modal-subtitle{font-size:13px;color:var(--muted);margin-bottom:17px}
+.modal-grid{display:grid;grid-template-columns:1fr 150px;gap:11px;align-items:center}
+.modal-grid label{font-size:13px;font-weight:700;color:#45566b}
+.modal-grid input{font-size:14px;text-align:right}
+.modal-total{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:13px;margin-top:16px;font-weight:700}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+@media(max-width:480px){.modal{padding:16px}.modal-grid{grid-template-columns:1fr 125px}}
+@media(max-width:760px){
+ .header-inner{flex-wrap:wrap;padding:13px 15px}
+ .logo{width:50px;height:50px}
+ .brand h1{font-size:18px}
+ .header-actions{width:100%;margin:0}
+ .header-btn{flex:1;text-align:center}
+ .banner{height:175px}
+ .banner-content h2{font-size:24px}
+ .container{padding:22px 12px 35px}
+ .panel{padding:14px}
+ .filters{grid-template-columns:1fr 1fr}
+ .filters .filter-action{grid-column:1/-1}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .stat{padding:13px}
+ .stat strong{font-size:18px}
+}
+.report-filter-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:10px 20px;align-items:center;margin-top:14px;max-width:none}
+.report-filter-grid label{font-weight:600;color:var(--text);font-size:13px}
+.report-filter-grid input,.report-filter-grid select{width:100%;min-width:0}
+.report-actions{display:flex;justify-content:flex-end;margin-top:18px}
+@media(max-width:650px){
+  .report-filter-grid{grid-template-columns:1fr;gap:6px}
+  .report-filter-grid label{margin-top:8px}
+  #pdfReportBox .report-actions{
+    position:sticky;
+    bottom:8px;
+    display:flex;
+    width:100%;
+    justify-content:stretch;
+    margin-top:16px;
+    padding:8px 0;
+    background:rgba(255,255,255,.97);
+  }
+  #pdfReportBox #generatePdf{
+    display:flex;
+    width:100%;
+    min-height:48px;
+    font-size:14px;
+    box-shadow:0 3px 10px rgba(16,45,77,.18);
+  }
+}
+
+#pdfReportBox{padding:20px 22px}
+#pdfReportBox h3{margin:0 0 5px}
+#pdfReportBox .note{margin:0 0 12px}
+#pdfReportBox .report-actions{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  margin-top:14px;
+  position:relative;
+  z-index:5;
+}
+#pdfReportBox #generatePdf{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  visibility:visible;
+  opacity:1;
+}
+#pdfReportBox #reportStatus{min-height:18px;margin-top:8px;font-size:12px}
+@media(min-width:700px){#pdfReportBox .report-filter-grid{column-gap:24px;row-gap:9px}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <img src="../logo.png" alt="Logo Alam Idaman" class="logo">
+    <div class="brand">
+      <h1>ALAM IDAMAN</h1>
+      <p>PORTAL PENGURUSAN PENDUDUK</p>
+    </div>
+    <div class="header-actions">
+      <a class="header-btn" href="dashboard.html">← DASHBOARD</a>
+      <button class="header-btn" id="logout" type="button">🔐 LOG KELUAR</button>
+    </div>
+  </div>
+</header>
+
+<section class="banner">
+  <img src="../banner.jpg" alt="Kawasan perumahan Alam Idaman">
+  <div class="banner-overlay">
+    <div class="banner-content">
+      <h2>Pengurusan Maintenance</h2>
+      <p>Rekod bayaran bulanan, Extra, Parking dan Penambahan bagi setiap unit kediaman Alam Idaman.</p>
+    </div>
+  </div>
+</section>
+
+<main class="container">
+  <div class="section-heading">
+    <h2>Rekod Bayaran Maintenance</h2>
+    <p>Tanda checkbox apabila bayaran bagi kategori berkenaan telah diterima.</p>
+  </div>
+
+  <section class="panel">
+    <h3>🔎 Carian Rekod</h3>
+    <div class="filters">
+      <div class="field">
+        <label for="month">Bulan Rekod</label>
+        <input id="month" type="month">
+      </div>
+      <div class="field">
+        <label for="block">Blok</label>
+        <select id="block">
+          <option value="" selected>Sila pilih blok</option>
+          <option value="all">Semua Blok</option>
+          <option value="01">Blok 01</option>
+          <option value="02">Blok 02</option>
+          <option value="03">Blok 03</option>
+          <option value="3A">Blok 3A</option>
+          <option value="05">Blok 05</option>
+          <option value="06">Blok 06</option>
+          <option value="07">Blok 07</option>
+          <option value="08">Blok 08</option>
+          <option value="09">Blok 09</option>
+          <option value="10">Blok 10</option>
+          <option value="11">Blok 11</option>
+          <option value="12">Blok 12</option>
+        </select>
+      </div>
+      <div class="filter-action">
+        <button class="btn" id="refresh" type="button">PAPAR REKOD</button>
+      </div>
+    </div>
+    <div id="pageStatus" class="status-message">Sedang mengesahkan sesi login...</div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>Jumlah Unit</span><strong id="totalUnits">—</strong></div>
+    <div class="stat"><span>Jumlah Caj</span><strong id="totalCharge">—</strong></div>
+    <div class="stat"><span>Jumlah Diterima</span><strong id="totalPaid">—</strong></div>
+    <div class="stat"><span>Jumlah Tunggakan</span><strong id="totalOutstanding">—</strong></div>
+  </section>
+
+  <section class="panel">
+    <h3>📋 Senarai Status Bayaran</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Unit Rumah</th>
+            <th>Nama Penduduk</th>
+            <th class="center">Maintenance (RM)</th>
+            <th class="center">Bulanan</th>
+            <th class="center">Extra</th>
+            <th class="center">Parking</th>
+            <th class="center">Penambahan</th>
+            <th class="center">Tunggakan (RM)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="unitRows">
+          <tr><td colspan="9" class="empty">Memuatkan rekod...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      Checkbox bertanda bermaksud bayaran telah diterima. Menekan SIMPAN hanya menyimpan rekod bayaran.
+      Menekan SIMPAN hanya menyimpan rekod bayaran dalam sistem.
+    </div>
+    <div class="form-actions">
+      <button class="btn green" id="saveBulk" type="button">SIMPAN</button>
+    </div>
+    <div id="actionStatus" class="status-message"></div>
+  </section>
+
+  <section class="panel" id="pdfReportBox">
+    <h3>JANA LAPORAN PDF</h3>
+    <p class="note">Pilih tempoh dan tetapan laporan, kemudian klik Jana PDF untuk terus eksport.</p>
+    <div class="report-filter-grid">
+      <label for="reportType">Jenis Laporan</label><select id="reportType"><option value="ALL">Semua Unit</option><option value="UNIT">Satu Unit</option></select>
+      <label for="reportUnit">Unit Rumah</label><select id="reportUnit" disabled><option value="">Pilih unit</option></select>
+      <label for="reportYear">Tahun</label><input id="reportYear" type="number" min="2000" max="2100">
+      <label for="reportMonth">Bulan / Tempoh</label><select id="reportMonth"><option value="ALL">Keseluruhan Tahun</option><option value="01">Januari</option><option value="02">Februari</option><option value="03">Mac</option><option value="04">April</option><option value="05">Mei</option><option value="06">Jun</option><option value="07">Julai</option><option value="08">Ogos</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Disember</option></select>
+      <label for="reportAssociation">Nama Persatuan</label><input id="reportAssociation" value="PPAI · TAMAN TASIK PUCHONG">
+      <label for="reportHeading">Tajuk Laporan</label><input id="reportHeading" value="LAPORAN KESELURUHAN BAYARAN MAINTENANCE">
+      <label for="reportNote">Catatan Laporan</label><input id="reportNote" value="Laporan tunggakan berdasarkan rekod bayaran penduduk.">
+    </div>
+    <div class="report-actions"><button class="btn green" id="generatePdf" type="button">📄 JANA PDF</button></div>
+    <div id="reportStatus" class="status-message"></div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <strong>ALAM IDAMAN</strong><br>
+  Visitor Management System (VMS)<br>
+  Sila pastikan semua rekod bayaran disemak sebelum penutupan bulanan.
+</footer>
+
+<div class="modal-backdrop" id="partialModal" role="dialog" aria-modal="true" aria-labelledby="partialModalTitle">
+  <div class="modal">
+    <h3 id="partialModalTitle">EDIT BAYARAN PARTIAL</h3>
+    <div class="modal-subtitle" id="partialModalUnit">Unit: —</div>
+    <div class="modal-grid">
+      <label for="partialMonthly">Maintenance / Bulanan (RM)</label><input id="partialMonthly" type="number" min="0" step="0.01">
+      <label for="partialExtra">Extra (RM)</label><input id="partialExtra" type="number" min="0" step="0.01">
+      <label for="partialParking">Parking (RM)</label><input id="partialParking" type="number" min="0" step="0.01">
+      <label for="partialAdditional">Penambahan (RM)</label><input id="partialAdditional" type="number" min="0" step="0.01">
+    </div>
+    <div class="modal-total"><span>Jumlah diterima</span><strong id="partialPaidTotal">RM0.00</strong></div>
+    <div class="modal-actions">
+      <button class="btn light" id="partialCancel" type="button">BATAL</button>
+      <button class="btn green" id="partialSave" type="button">SIMPAN BAYARAN</button>
+    </div>
+    <div id="partialModalStatus" class="status-message"></div>
+  </div>
+</div>
+
+<iframe id="reportPrintFrame" title="Cetakan laporan" style="position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0"></iframe>
+
+<script>
+(function(){
+'use strict';
+
+const PAYMENT_API_URL =
+  'https://script.google.com/macros/s/AKfycbz0WcyyXZiIFxTXCI3ZwPxzJ59NL8TLveD1k2Uyj0PoYgtGBw3qoM6zOwrEhBBBo4wg/exec';
+const LOGIN_API_URL =
+  'https://script.google.com/macros/s/AKfycbx9oBehFO9PApRCvdLTl7adSc4VRKfGvGOHJ5LsAVdnzQXEif0caZA_MJOZX3qKLFmLIA/exec';
+const LOGIN_URL = 'https://alamidaman.github.io/vms/admin/';
+const TOKEN_KEY = 'PPAI_SESSION_TOKEN';
+const token = sessionStorage.getItem(TOKEN_KEY);
+const $ = id => document.getElementById(id);
+
+let currentRows = [];
+
+function currentMonth(){
+  const parts = new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Asia/Kuala_Lumpur',
+    year:'numeric',
+    month:'2-digit'
+  }).formatToParts(new Date());
+
+  return parts.find(x => x.type === 'year').value + '-' +
+    parts.find(x => x.type === 'month').value;
+}
+
+$('month').value = currentMonth();
+
+// Tetapkan tahun laporan secara automatik mengikut waktu Malaysia.
+$('reportYear').value = new Intl.DateTimeFormat('en-CA',{
+  timeZone:'Asia/Kuala_Lumpur',
+  year:'numeric'
+}).format(new Date());
+
+function showStatus(id, message, type){
+  const el = $(id);
+  el.textContent = message || '';
+  el.className = 'status-message' + (type ? ' ' + type : '');
+}
+
+function money(value){
+  return 'RM' + Number(value || 0).toLocaleString('en-MY',{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  });
+}
+
+function escapeHtml(value){
+  return String(value == null ? '' : value).replace(/[&<>"']/g,function(char){
+    return {
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[char];
+  });
+}
+
+function jsonp(url, params){
+  return new Promise(function(resolve,reject){
+    const callback = 'ppaiBulkCb' + Date.now() +
+      Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    let finished = false;
+
+    const timer = setTimeout(function(){
+      finish(new Error('Sambungan tamat masa.'));
+    },25000);
+
+    function finish(error,data){
+      if(finished) return;
+      finished = true;
+      clearTimeout(timer);
+      delete window[callback];
+      script.remove();
+      if(error) reject(error);
+      else resolve(data);
+    }
+
+    window[callback] = function(data){
+      finish(null,data);
+    };
+
+    script.onerror = function(){
+      finish(new Error('Gagal menghubungi Google Apps Script.'));
+    };
+
+    const query = new URLSearchParams(
+      Object.assign({},params,{callback:callback})
+    );
+
+    script.src = url + (url.indexOf('?') >= 0 ? '&' : '?') + query.toString();
+    document.head.appendChild(script);
+  });
+}
+
+function api(task, params){
+  return jsonp(PAYMENT_API_URL,Object.assign({
+    action:'api',
+    task:task,
+    token:token
+  },params || {}));
+}
+
+async function authenticate(){
+  if(!token){
+    location.replace(LOGIN_URL);
+    return false;
+  }
+
+  const result = await jsonp(LOGIN_API_URL,{
+    action:'api',
+    task:'me',
+    token:token
+  });
+
+  if(!result || result.success === false ||
+     result.authenticated === false){
+    sessionStorage.removeItem(TOKEN_KEY);
+    location.replace(LOGIN_URL);
+    return false;
+  }
+
+  return true;
+}
+
+async function logout(){
+  try{
+    await jsonp(LOGIN_API_URL,{
+      action:'api',
+      task:'logout',
+      token:token
+    });
+  }catch(error){}
+
+  sessionStorage.removeItem(TOKEN_KEY);
+  location.replace(LOGIN_URL);
+}
+
+function badge(status){
+  const config = {
+    'PAID':['paid','PAID'],
+    'PARTIAL':['partial','PARTIAL'],
+    'NO PAYMENT':['none','BELUM BAYAR'],
+    'VACANT':['vacant','RUMAH KOSONG']
+  };
+
+  const item = config[status] || config['NO PAYMENT'];
+  return '<span class="badge ' + item[0] + '">' + item[1] + '</span>';
+}
+
+function checkbox(index,key,checked){
+  return '<input class="payment-check" type="checkbox" ' +
+    'data-index="' + index + '" data-key="' + key + '" ' +
+    (checked ? 'checked' : '') + ' aria-label="' + key + '">';
+}
+
+function calculateRow(row){
+  const c = row.charges;
+  row.paidAmounts = row.paidAmounts || {
+    monthly: row.checks && row.checks.monthly ? Number(c.monthly || 0) : 0,
+    extra: row.checks && row.checks.extra ? Number(c.extra || 0) : 0,
+    parking: row.checks && row.checks.parking ? Number(c.parking || 0) : 0,
+    additional: row.checks && row.checks.additional ? Number(c.additional || 0) : 0
+  };
+  row.checks = {};
+  ['monthly','extra','parking','additional'].forEach(function(key){
+    row.paidAmounts[key] = Math.max(0,Math.min(Number(row.paidAmounts[key] || 0),Number(c[key] || 0)));
+    row.checks[key] = Number(c[key] || 0) > 0 && row.paidAmounts[key] >= Number(c[key] || 0);
+  });
+
+  row.totalCharge = ['monthly','extra','parking','additional']
+    .reduce((sum,key) => sum + Number(c[key] || 0),0);
+  row.totalPaid = ['monthly','extra','parking','additional']
+    .reduce((sum,key) => sum + Number(row.paidAmounts[key] || 0),0);
+
+  row.outstanding = Math.max(0,row.totalCharge - row.totalPaid);
+
+  if(row.vacant){
+    row.status = 'VACANT';
+  }else if(row.outstanding <= 0){
+    row.status = 'PAID';
+  }else if(row.totalPaid > 0){
+    row.status = 'PARTIAL';
+  }else{
+    row.status = 'NO PAYMENT';
+  }
+}
+
+function renderRows(){
+  if(!currentRows.length){
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Tiada rekod untuk pilihan ini.</td></tr>';
+    updateSummary();
+    return;
+  }
+
+  $('unitRows').innerHTML = currentRows.map(function(row,index){
+    if(row.vacant){
+      return '<tr class="vacant-row">' +
+        '<td class="unit-cell">' + escapeHtml(row.unit) + '</td>' +
+        '<td class="name-cell">RUMAH KOSONG</td>' +
+        '<td class="numeric charge-cell">' + money(0) + '</td>' +
+        '<td colspan="4" class="center">—</td>' +
+        '<td class="numeric">' + money(0) + '</td>' +
+        '<td>' + badge('VACANT') + '</td>' +
+      '</tr>';
+    }
+
+    calculateRow(row);
+
+    function paymentCell(key, amount, detail){
+      return '<td class="center">' +
+        '<div class="payment-option">' +
+          checkbox(index,key,row.checks[key]) +
+          '<span class="payment-amount">' + money(amount) + '</span>' +
+          (detail ? '<span class="payment-detail">' + detail + '</span>' : '') +
+        '</div>' +
+      '</td>';
+    }
+
+    const extraDetail = row.extraCount ? row.extraCount + ' kenderaan' : '';
+
+    return '<tr>' +
+      '<td class="unit-cell">' + escapeHtml(row.unit) + '</td>' +
+      '<td class="name-cell">' + escapeHtml(row.name) + '</td>' +
+      '<td class="numeric charge-cell">' + money(row.totalCharge) + '</td>' +
+      paymentCell('monthly',row.charges.monthly,'') +
+      paymentCell('extra',row.charges.extra,extraDetail) +
+      paymentCell('parking',row.charges.parking,'') +
+      paymentCell('additional',row.charges.additional,'') +
+      '<td class="numeric outstanding-cell">' + money(row.outstanding) + '</td>' +
+      '<td>' + badge(row.status) + (row.status === 'PARTIAL' ? ' <button class="btn partial-edit" type="button" data-edit-unit="' + escapeHtml(row.unit) + '">EDIT</button>' : '') + '</td>' +
+    '</tr>';
+  }).join('');
+
+  document.querySelectorAll('.payment-check').forEach(function(input){
+    input.addEventListener('change',function(){
+      const index = Number(input.dataset.index);
+      const key = input.dataset.key;
+      currentRows[index].paidAmounts[key] = input.checked ? Number(currentRows[index].charges[key] || 0) : 0;
+      calculateRow(currentRows[index]);
+      renderRows();
+    });
+  });
+
+  document.querySelectorAll('[data-edit-unit]').forEach(function(button){
+    button.addEventListener('click',function(){ openPartialModal(button.dataset.editUnit); });
+  });
+  updateSummary();
+}
+
+function updateSummary(){
+  // Semua unit dikira termasuk rumah kosong.
+  // Rumah kosong mempunyai bayaran diterima RM0, tetapi caj dan tunggakan tetap dikira.
+  const rows = currentRows;
+
+  $('totalUnits').textContent = rows.length;
+  $('totalCharge').textContent = money(
+    rows.reduce((sum,row) => sum + Number(row.totalCharge || 0),0)
+  );
+  $('totalPaid').textContent = money(
+    rows.reduce((sum,row) => sum + Number(row.totalPaid || 0),0)
+  );
+  $('totalOutstanding').textContent = money(
+    rows.reduce((sum,row) => sum + Number(row.outstanding || 0),0)
+  );
+}
+
+async function loadData(){
+  if(!$('block').value){
+    currentRows = [];
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Sila pilih blok untuk memaparkan rekod bayaran.</td></tr>';
+    $('totalUnits').textContent = '—';
+    $('totalCharge').textContent = '—';
+    $('totalPaid').textContent = '—';
+    $('totalOutstanding').textContent = '—';
+    $('saveBulk').disabled = true;
+    showStatus('pageStatus','Sila pilih blok atau Semua Blok.','');
+    return;
+  }
+
+  showStatus('pageStatus','Sedang memuatkan rekod bayaran...');
+  const result = await api('bulkMonthData',{
+    month:$('month').value,
+    block:$('block').value
+  });
+
+  if(!result || result.success === false){
+    throw new Error(result && result.message ?
+      result.message : 'Gagal memuatkan rekod.');
+  }
+
+  currentRows = Array.isArray(result.units) ? result.units : [];
+  currentRows.forEach(calculateRow);
+  renderRows();
+  $('saveBulk').disabled = currentRows.length === 0;
+  showStatus('pageStatus','Rekod berjaya dimuatkan.','success');
+}
+
+async function refresh(){
+  if(!$('block').value){
+    await loadData();
+    showStatus('actionStatus','');
+    return;
+  }
+
+  $('refresh').disabled = true;
+  try{
+    await loadData();
+    showStatus('actionStatus','');
+  }catch(error){
+    showStatus('pageStatus',error.message,'error');
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Tidak dapat memuatkan rekod.</td></tr>';
+  }finally{
+    $('refresh').disabled = false;
+  }
+}
+
+async function saveBulk(){
+  const button = $('saveBulk');
+
+  if(!$('block').value || !currentRows.length){
+    showStatus('actionStatus','Sila pilih blok dan muatkan rekod terlebih dahulu.','error');
+    return;
+  }
+
+  const units = currentRows.map(row => ({
+    unit:row.unit,
+    checks:row.vacant
+      ? {monthly:false,extra:false,parking:false,additional:false}
+      : row.checks
+  }));
+
+  if(!units.length){
+    showStatus('actionStatus','Tiada rekod unit untuk disimpan.','error');
+    return;
+  }
+
+  button.disabled = true;
+  showStatus('actionStatus','Sedang menyimpan rekod bayaran...');
+
+  try{
+    const chunkSize = 20;
+    let updated = 0;
+    let inserted = 0;
+
+    // JSONP menghantar data melalui URL. Pecahkan kepada kumpulan kecil
+    // supaya pilihan Semua Blok tidak menghasilkan URL terlalu panjang.
+    for(let i = 0; i < units.length; i += chunkSize){
+      const chunk = units.slice(i, i + chunkSize);
+
+      const payload = {
+        month:$('month').value,
+        block:$('block').value,
+        units:chunk
+      };
+
+      const result = await api('saveBulkPayments',{
+        data:JSON.stringify(payload)
+      });
+
+      if(!result || result.success === false){
+        throw new Error(
+          (result && result.message ? result.message : 'Gagal menyimpan rekod.') +
+          ' Simpanan diproses sehingga ' + Math.min(i + chunk.length, units.length) +
+          ' daripada ' + units.length + ' unit. Sila cuba semula.'
+        );
+      }
+
+      updated += Number(result.updated || 0);
+      inserted += Number(result.inserted || 0);
+    }
+
+    showStatus(
+      'actionStatus',
+      'Simpanan berjaya. Dikemas kini: ' + updated +
+      ', rekod baharu: ' + inserted + '. Sedang memuatkan semula...',
+      'success'
+    );
+
+    await loadData();
+
+    showStatus(
+      'actionStatus',
+      'Semua rekod berjaya disimpan. Dikemas kini: ' + updated +
+      ', rekod baharu: ' + inserted + '.',
+      'success'
+    );
+
+  }catch(error){
+    showStatus('actionStatus',error.message,'error');
+  }finally{
+    button.disabled = false;
+  }
+}
+
+let editingPartialUnit = '';
+function closePartialModal(){ $('partialModal').classList.remove('show'); editingPartialUnit=''; }
+function updatePartialTotal(){
+  const total=['partialMonthly','partialExtra','partialParking','partialAdditional'].reduce((sum,id)=>sum+Math.max(0,Number($(id).value||0)),0);
+  $('partialPaidTotal').textContent=money(total);
+}
+async function openPartialModal(unit){
+  const row=currentRows.find(r=>String(r.unit).toUpperCase()===String(unit).toUpperCase());
+  if(!row)return;
+  editingPartialUnit=row.unit;
+  $('partialModalUnit').textContent='Unit: '+row.unit+' · '+(row.name||'');
+  const values=row.paidAmounts||{};
+  const ids={monthly:'partialMonthly',extra:'partialExtra',parking:'partialParking',additional:'partialAdditional'};
+  Object.keys(ids).forEach(k=>{const el=$(ids[k]);el.value=Number(values[k]||0).toFixed(2);el.max=Number(row.charges[k]||0).toFixed(2);});
+  updatePartialTotal();showStatus('partialModalStatus','');$('partialModal').classList.add('show');
+}
+async function savePartialModal(){
+  if(!editingPartialUnit)return;
+  const button=$('partialSave');button.disabled=true;
+  try{
+    const paidAmounts={monthly:Number($('partialMonthly').value||0),extra:Number($('partialExtra').value||0),parking:Number($('partialParking').value||0),additional:Number($('partialAdditional').value||0)};
+    const savedUnit=editingPartialUnit;
+    const result=await api('savePartialPayment',{data:JSON.stringify({month:$('month').value,unit:savedUnit,paidAmounts:paidAmounts})});
+    if(!result||result.success===false)throw new Error(result&&result.message?result.message:'Gagal menyimpan bayaran PARTIAL.');
+    closePartialModal();await loadData();showStatus('actionStatus','Bayaran PARTIAL bagi '+savedUnit+' berjaya disimpan dalam tab Bayaran Partial.','success');
+  }catch(e){showStatus('partialModalStatus',e.message,'error');}
+  finally{button.disabled=false;}
+}
+
+let latestReportData=null;
+let reportUnitsCache=null;
+
+function reportMonthName(v){
+  const n=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+  return v==='ALL'?'KESELURUHAN TAHUN':n[Number(v)-1].toUpperCase();
+}
+
+async function loadReportUnits(){
+  if(reportUnitsCache){
+    renderReportUnits();
+    return;
+  }
+
+  const result=await api('bulkMonthData',{
+    month:$('month').value||currentMonth(),
+    block:'ALL'
+  });
+
+  if(!result||result.success===false){
+    throw new Error(result&&result.message?result.message:'Tidak dapat memuatkan senarai unit.');
+  }
+
+  reportUnitsCache=Array.isArray(result.units)?result.units:[];
+  renderReportUnits();
+}
+
+function renderReportUnits(){
+  const select=$('reportUnit');
+  const selected=select.value;
+  select.innerHTML='<option value="">Pilih unit</option>'+
+    (reportUnitsCache||[]).map(r=>
+      '<option value="'+escapeHtml(r.unit)+'">'+
+      escapeHtml(r.unit+' · '+(r.name||''))+'</option>'
+    ).join('');
+  if(selected)select.value=selected;
+}
+
+async function generatePdfReport(){
+  const now=new Date();
+  if(!$('reportYear').value)$('reportYear').value=now.getFullYear();
+
+  const button=$('generatePdf');
+  const reportTab=window.open('about:blank','_blank');
+
+  if(!reportTab){
+    showStatus('reportStatus','Pelayar menyekat tab baharu. Sila benarkan pop-up untuk laman ini, kemudian cuba lagi.','error');
+    return;
+  }
+
+  reportTab.document.open();
+  reportTab.document.write(
+    '<!doctype html><html><head><title>Menyediakan PDF...</title>'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<style>body{font-family:Arial,sans-serif;padding:30px;color:#102d4d;text-align:center}</style>'+
+    '</head><body><h3>Sedang menyediakan laporan...</h3><p>Sila tunggu sebentar.</p></body></html>'
+  );
+  reportTab.document.close();
+
+  button.disabled=true;
+  $('reportStatus').textContent='Sedang menyediakan laporan PDF...';
+
+  try{
+    const isUnit=$('reportType').value==='UNIT';
+    if(isUnit&&!$('reportUnit').value){
+      throw new Error('Sila pilih unit rumah.');
+    }
+
+    const year=Number($('reportYear').value);
+    if(!year)throw new Error('Sila pilih tahun laporan.');
+
+    const month=$('reportMonth').value;
+    const defaultUnitMonth=year<now.getFullYear()?12:
+      (year>now.getFullYear()?12:now.getMonth()+1);
+
+    const reportRequest=isUnit
+      ? api('unitYearReport',{data:JSON.stringify({
+          year:year,
+          month:month==='ALL'?String(defaultUnitMonth).padStart(2,'0'):month,
+          unit:$('reportUnit').value
+        })})
+      : api('overallArrearsReport',{data:JSON.stringify({year:year,month:month})});
+
+    const requests=isUnit
+      ? [reportRequest]
+      : [reportRequest,api('bulkMonthData',{
+          month:$('month').value||currentMonth(),
+          block:'ALL'
+        })];
+
+    const results=await Promise.all(requests);
+    const reportResult=results[0];
+
+    if(!reportResult||reportResult.success===false){
+      throw new Error(reportResult&&reportResult.message?reportResult.message:'Gagal menjana laporan.');
+    }
+
+    if(!isUnit){
+      const unitResult=results[1];
+      if(!unitResult||unitResult.success===false){
+        throw new Error(unitResult&&unitResult.message?unitResult.message:'Gagal mendapatkan senarai unit rumah.');
+      }
+
+      const reportRows=Array.isArray(reportResult.rows)?reportResult.rows.slice():[];
+      const existingUnits=new Set(reportRows.map(r=>String(r.unit||'').trim().toUpperCase()));
+
+      const vacantUnits=(Array.isArray(unitResult.units)?unitResult.units:[])
+        .filter(r=>r&&r.vacant)
+        .filter(r=>!existingUnits.has(String(r.unit||'').trim().toUpperCase()))
+        .map(r=>({
+          unit:r.unit,
+          name:'RUMAH KOSONG',
+          total:0,
+          status:'VACANT',
+          remark:'—'
+        }));
+
+      reportResult.rows=reportRows.concat(vacantUnits);
+      reportResult.rows.sort((a,b)=>
+        String(a.unit||'').localeCompare(String(b.unit||''),'en',{
+          numeric:true,
+          sensitivity:'base'
+        })
+      );
+
+      reportResult.summary=reportResult.summary||{};
+
+      // Kiraan rumah kosong mesti datang daripada senarai semua unit
+      // di tab residents, bukan daripada rows tunggakan sahaja.
+      // Laporan tunggakan hanya mengandungi unit yang mempunyai tunggakan.
+      reportResult.summary.vacant=(Array.isArray(unitResult.units)
+        ? unitResult.units.filter(r=>
+            r && (
+              r.vacant === true ||
+              String(r.name || '').trim().toLowerCase() === 'rumah kosong'
+            )
+          ).length
+        : Number(unitResult.summary && unitResult.summary.vacant || 0));
+    }
+
+    latestReportData=reportResult;
+    latestReportData.reportType=isUnit?'UNIT':'ALL';
+
+    exportOverallReport(reportTab);
+    $('reportStatus').textContent='Laporan berjaya dibuka dalam tab baharu.';
+  }catch(e){
+    if(reportTab&&!reportTab.closed)reportTab.close();
+    showStatus('reportStatus',e.message,'error');
+  }finally{
+    button.disabled=false;
+  }
+}
+$('reportType').addEventListener('change',async function(){
+  const isUnit=this.value==='UNIT';
+  $('reportUnit').disabled=!isUnit;
+  if(isUnit){
+    $('reportStatus').textContent='Memuatkan senarai unit...';
+    try{
+      await loadReportUnits();
+      $('reportStatus').textContent='';
+    }catch(e){
+      showStatus('reportStatus',e.message,'error');
+    }
+  }else{
+    $('reportStatus').textContent='';
+  }
+});
+
+$('month').addEventListener('change',function(){
+  reportUnitsCache=null;
+});
+function exportOverallReport(reportTab){
+  if(!latestReportData)return;
+
+  const d=latestReportData;
+  const rows=d.rows||[];
+  const isUnit=d.reportType==='UNIT';
+  const assoc=$('reportAssociation').value;
+  const title=isUnit?'LAPORAN BAYARAN MAINTENANCE - '+d.unit:$('reportHeading').value;
+  const note=$('reportNote').value;
+  const summary=d.summary||{};
+  const monthLabel=isUnit?'JANUARI HINGGA '+reportMonthName(d.month):reportMonthName(d.month);
+
+  const rowHtml=rows.length?rows.map(r=>isUnit
+    ? `<tr><td>${escapeHtml(r.period||'')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status||'')}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`
+    : `<tr><td>${escapeHtml(r.unit||'')}</td><td>${escapeHtml(r.name||'—')}</td><td class="num">${Number(r.total||0).toFixed(2)}</td><td>${escapeHtml(r.status||'')}</td><td>${escapeHtml(r.remark||'—')}</td></tr>`
+  ).join(''):`<tr><td colspan="${isUnit?4:5}" class="empty">Tiada rekod.</td></tr>`;
+
+  const headers=isUnit
+    ? '<th>BULAN</th><th>TUNGGAKAN (RM)</th><th>STATUS</th><th>REMARK</th>'
+    : '<th>UNIT</th><th>NAMA PENDUDUK</th><th>TUNGGAKAN (RM)</th><th>STATUS</th><th>REMARK</th>';
+
+  const summaryHtml=isUnit?'':`
+    <h2>1. RINGKASAN STATUS PENDUDUK</h2>
+    <div class="summary">
+      ${[['PAID',summary.paid],['PARTIAL',summary.partial],['NO PAYMENT',summary.noPayment],['RUMAH KOSONG',summary.vacant]].map(x=>`
+        <div class="stat"><span>${x[0]}</span><strong>${Number(x[1]||0)}</strong></div>
+      `).join('')}
+    </div>`;
+
+  const heading=isUnit?'LAPORAN BAYARAN MAINTENANCE - '+d.unit:$('reportHeading').value;
+
+  const html=`<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(heading)}</title>
+<style>
+  @page{size:A4 portrait;margin:12mm}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#eef2f7;color:#102d4d;font-family:Arial,Helvetica,sans-serif}
+  body{font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .report{
+    width:186mm;min-height:273mm;margin:18px auto;padding:0;
+    background:#fff;
+  }
+  .print-toolbar{
+    position:sticky;top:0;z-index:1000;
+    display:flex;justify-content:flex-end;gap:10px;
+    padding:12px 16px;background:#102d4d;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .print-button{
+    border:0;border-radius:7px;background:#16834a;color:#fff;
+    padding:11px 20px;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .print-button:active{transform:translateY(1px)}
+  .report-heading{text-align:center;margin:0 0 18px}
+  .report-logo{display:block;width:90px;height:90px;object-fit:contain;margin:0 auto 8px}
+  .brand-name{display:block;font-size:18px;line-height:1.25;font-weight:700;color:#102d4d}
+  .report-title{font-size:16px;line-height:1.35;font-weight:700;margin-top:5px;color:#102d4d}
+  .association{font-size:11px;color:#64748b;margin-top:1px}
+  .period{font-size:13px;font-weight:700;margin-top:8px;color:#102d4d}
+  h2{font-size:16px;line-height:1.3;margin:19px 0 20px;color:#102d4d}
+  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px}
+  .stat{min-height:60px;background:#f1f4f8;border-radius:8px;padding:11px 10px;color:#102d4d}
+  .stat span{display:block;font-size:12px;margin-bottom:2px}
+  .stat strong{display:block;font-size:18px;line-height:1.1}
+  .section-title{font-size:16px;line-height:1.3;margin:0 0 20px;color:#102d4d}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px;table-layout:fixed}
+  th{background:#f1f4f8;color:#64748b;font-size:9px;letter-spacing:.04em;text-align:left;font-weight:700;padding:11px 9px;border-bottom:1px solid #dce4ed;white-space:normal;overflow-wrap:anywhere}
+  th:first-child{border-radius:8px 0 0 8px}
+  th:last-child{border-radius:0 8px 8px 0}
+  td{padding:10px 9px;border-bottom:1px solid #e1e8f0;color:#102d4d;vertical-align:middle;overflow-wrap:anywhere}
+  td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  tfoot{display:table-row-group}
+  tfoot td{font-weight:700;background:#f7f9fc}
+  .empty{text-align:center;color:#64748b;padding:16px}
+  .report-note{font-size:11px;color:#64748b;line-height:1.5;margin-top:14px}
+  @media print{
+    html,body{width:186mm;margin:0!important;padding:0!important;background:#fff!important}
+    .print-toolbar{display:none!important}
+    .report{width:186mm;min-height:273mm;margin:0;padding:0;box-shadow:none}
+    .summary,.stat,th,tfoot td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    thead{display:table-header-group}
+    tr{break-inside:avoid;page-break-inside:avoid}
+    h2,.section-title,.summary{break-after:avoid;page-break-after:avoid}
+  }
+  @media screen and (max-width:700px){
+    .report{width:calc(100% - 20px);min-height:0;margin:12px 10px;overflow-wrap:anywhere}
+    .print-toolbar{padding:10px}
+    .print-button{width:100%;min-height:46px}
+  }
+</style>
+</head>
+<body>
+<div class="print-toolbar">
+  <button class="print-button" type="button" onclick="window.print()">&#128424; PRINT / CETAK PDF</button>
+</div>
+<div class="report">
+  <header class="report-heading">
+    <img class="report-logo" src="https://alamidaman.github.io/vms/admin/assets/logo.png" alt="Logo Alam Idaman">
+    <strong class="brand-name">ALAM IDAMAN</strong>
+    <div class="report-title">${escapeHtml(heading)}</div>
+    <div class="association">${escapeHtml(assoc)}</div>
+    <div class="period">TAHUN ${escapeHtml(d.year)} · ${escapeHtml(monthLabel)}</div>
+    ${isUnit?`<div class="period">UNIT: ${escapeHtml(d.unit)}</div>`:''}
+  </header>
+
+  ${summaryHtml}
+
+  <h2 class="section-title">${isUnit?'REKOD BAYARAN BULANAN':'2. SENARAI TUNGGAKAN ('+rows.length+' UNIT)'}</h2>
+  <table>
+    <thead><tr>${headers}</tr></thead>
+    <tbody>${rowHtml}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="${isUnit?1:2}" style="text-align:right">JUMLAH TUNGGAKAN</td>
+        <td class="num">${Number(d.totalArrears||0).toFixed(2)}</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+  <p class="report-note">${escapeHtml(note)}</p>
+</div>
+</body>
+</html>`;
+
+  if(!reportTab||reportTab.closed){
+    throw new Error('Tab laporan tidak tersedia. Sila benarkan pop-up dan cuba semula.');
+  }
+
+  reportTab.document.open();
+  reportTab.document.write(html);
+  reportTab.document.close();
+  // Cetakan dimulakan melalui butang PRINT dalam tab laporan supaya
+  // telefon dan laptop menggunakan dialog cetakan yang sama dan konsisten.
+}
+
+$('logout').addEventListener('click',logout);
+$('refresh').addEventListener('click',refresh);
+$('saveBulk').addEventListener('click',saveBulk);
+$('generatePdf').addEventListener('click',generatePdfReport);
+$('reportType').addEventListener('change',function(){const unitMode=this.value==='UNIT';$('reportUnit').disabled=!unitMode;$('reportMonth').value=unitMode?String(new Date().getMonth()+1).padStart(2,'0'):'ALL';});
+$('partialCancel').addEventListener('click',closePartialModal);
+$('partialSave').addEventListener('click',savePartialModal);
+['partialMonthly','partialExtra','partialParking','partialAdditional'].forEach(id => $(id).addEventListener('input',updatePartialTotal));
+$('partialModal').addEventListener('click',function(event){ if(event.target === $('partialModal')) closePartialModal(); });
+$('month').addEventListener('change',function(){
+  if($('block').value) refresh();
+});
+$('block').addEventListener('change',refresh);
+
+(async function init(){
+  try{
+    const valid = await authenticate();
+    if(!valid) return;
+    currentRows = [];
+    $('unitRows').innerHTML =
+      '<tr><td colspan="9" class="empty">Sila pilih blok untuk memaparkan rekod bayaran.</td></tr>';
+    $('totalUnits').textContent = '—';
+    $('totalCharge').textContent = '—';
+    $('totalPaid').textContent = '—';
+    $('totalOutstanding').textContent = '—';
+    $('saveBulk').disabled = true;
+    showStatus('pageStatus','Sila pilih blok atau Semua Blok.');
+  }catch(error){
+    showStatus('pageStatus',error.message,'error');
+  }
+})();
+})();
+</script>
+</body>
+</html>
